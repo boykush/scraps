@@ -30,7 +30,7 @@ test('get home', async ({ page }) => {
   await expect(page).toHaveTitle(/Scraps Doc/);
 
   // The home is a designed listing — the README renders at /about/ instead.
-  await expect(page.locator('div.index .links-block')).toBeVisible();
+  await expect(page.locator('div.index ul.scrap-rows')).toBeVisible();
   await expect(page.locator('.readme-block')).toHaveCount(0);
 });
 
@@ -43,17 +43,19 @@ test('readme renders at its own about page', async ({ page }) => {
   expect(about_content).toContain('What is Scraps?');
 });
 
-test('sort views are always generated', async ({ page }) => {
+test('sort is a query facet on the list', async ({ page }) => {
+  const active = page.locator('.facets .facet-sort .option[aria-current="true"]');
+
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.sidebar nav.views .item.active')).toHaveText(/updated/);
+  await expect(active).toHaveText('updated');
 
-  await page.goto('/backlinks/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.sidebar nav.views .item.active')).toHaveText(/backlinks/);
+  await page.goto('/?sort=backlinks', { waitUntil: 'domcontentloaded' });
+  await expect(active).toHaveText('backlinks');
 
-  await page.goto('/all-scraps/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.sidebar nav.views .item.active')).toHaveText(/all scraps/);
+  await page.goto('/?sort=title', { waitUntil: 'domcontentloaded' });
+  await expect(active).toHaveText('title');
   await expect(page.locator('.jump-bar .jump').first()).toBeVisible();
-  await expect(page.locator('section.title-group').first()).toBeVisible();
+  await expect(page.locator('ul.scrap-rows li.group-head').first()).toBeVisible();
 });
 
 test('search scraps', async ({ page }) => {
@@ -103,21 +105,21 @@ test('diagrams and code are rendered by the libraries the site serves', async ({
 });
 
 test('pages are served at their names as written', async ({ page }) => {
-  await page.goto('/all-scraps/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?sort=title', { waitUntil: 'domcontentloaded' });
 
   // A title with a space and a `?`: the link is percent-encoded, and the dev
   // server has to decode it back to the file on disk.
-  await page.locator('.scrap-index a.entry', { hasText: 'What is Scraps?' }).click();
+  await page.locator('ul.scrap-rows a.row', { hasText: 'What is Scraps?' }).click();
   await expect(page).toHaveURL(/\/scraps\/Explanation\/What%20is%20Scraps%3F\.html$/);
   await expect(page.locator('h1.title')).toHaveText('What is Scraps?');
 
-  // A type's views live under its name, and a tag's page under its own.
+  // A type narrows the list through the query, and a tag's list lives under its name.
   await page.locator('p.type a.name').click();
-  await expect(page).toHaveURL(/\/types\/Explanation\/$/);
-  await expect(page.locator('.type-filter .option.active')).toContainText('Explanation');
+  await expect(page).toHaveURL(/\/\?type=Explanation$/);
+  await expect(page.locator('.facets .facet-type .option[aria-current="true"]')).toContainText('Explanation');
 
   await page.goto('/all-tags/', { waitUntil: 'domcontentloaded' });
   await page.locator('.tag-links a.link').first().click();
-  await expect(page).toHaveURL(/\/tags\/.+\.html$/);
-  await expect(page.locator('section.connections .scrap-links')).toBeVisible();
+  await expect(page).toHaveURL(/\/tags\/.+\/$/);
+  await expect(page.locator('div.index ul.scrap-rows')).toBeVisible();
 });
