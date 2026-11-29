@@ -39,6 +39,24 @@ dependencies:
     .claude/skills/adr-check/SKILL.md: sha256:0a96dea6cda4f3dc8e3a570befa669a5d81e506960ad19e4b61325a5c409b26d
     .claude/skills/adr-review/SKILL.md: sha256:7db35c60c4f6922baaf1118445ef6282dc4ed01454ea1ebab4ef6f358790eb67
   content_hash: sha256:59c0853c4fef2ad5971b2a653cf2bdd9cab710a64827cd97f23b4d73c0e9dc20
+- repo_url: boykush/backstage-app
+  name: catalog-remote-mcp
+  host: github.com
+  resolved_commit: c48cf80dbdf9fba7df82089c076a826bcb344815
+  resolved_ref: c48cf80dbdf9fba7df82089c076a826bcb344815
+  version: 0.2.0
+  virtual_path: agent-plugins/catalog-remote-mcp
+  is_virtual: true
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/catalog-entity
+  - .agents/skills/catalog-entity/SKILL.md
+  - .claude/skills/catalog-entity
+  - .claude/skills/catalog-entity/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+    .claude/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+  content_hash: sha256:e89c3bd0993f89860eb1ef0fb5b9bc8f5ab31a8824151843a8fe2c4066e398d2
 - repo_url: boykush/infrastructure-as-code
   name: jaeger-remote-mcp
   host: github.com
@@ -122,6 +140,24 @@ deployments:
   - boykush/adr/plugins/adr-remote-mcp
   active_owner: boykush/adr/plugins/adr-remote-mcp
   content_hash: sha256:7db35c60c4f6922baaf1118445ef6282dc4ed01454ea1ebab4ef6f358790eb67
+- kind: project-relative
+  target: claude
+  value: .claude/skills/catalog-entity
+  runtime: null
+  scope: project
+  owners:
+  - boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/catalog-entity/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-update
@@ -250,6 +286,24 @@ deployments:
   content_hash: sha256:7db35c60c4f6922baaf1118445ef6282dc4ed01454ea1ebab4ef6f358790eb67
 - kind: project-relative
   target: codex
+  value: .agents/skills/catalog-entity
+  runtime: null
+  scope: project
+  owners:
+  - boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/catalog-entity/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
+  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+- kind: project-relative
+  target: codex
   value: .agents/skills/doc-update
   runtime: null
   scope: project
@@ -322,6 +376,15 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
+  value: catalog
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:73bd04c523479d4b954cc515a75714d793fa7279ee7857f264a2aa02fddc07ce
+- kind: uri
+  target: mcp
   value: jaeger
   runtime: claude
   scope: project
@@ -340,6 +403,15 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
+  value: catalog
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:08ee15db46ac49b98840a61b38f17a3c708c439be679b12d12cac347e8120581
+- kind: uri
+  target: mcp
   value: jaeger
   runtime: codex
   scope: project
@@ -349,6 +421,7 @@ deployments:
   content_hash: null
 mcp_servers:
 - adr
+- catalog
 - jaeger
 mcp_configs:
   adr:
@@ -356,6 +429,11 @@ mcp_configs:
     transport: http
     registry: false
     url: https://adr-mcp.boykush.com/mcp
+  catalog:
+    name: catalog
+    transport: http
+    registry: false
+    url: https://catalog-mcp.boykush.com/mcp
   jaeger:
     name: jaeger
     transport: http
@@ -364,12 +442,15 @@ mcp_configs:
 mcp_target_servers:
   claude:
   - adr
+  - catalog
   - jaeger
   codex:
   - adr
+  - catalog
   - jaeger
 mcp_config_provenance:
   adr: adr-remote-mcp
+  catalog: catalog-remote-mcp
   jaeger: jaeger-remote-mcp
 lsp_servers:
 - rust-analyzer

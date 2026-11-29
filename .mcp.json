@@ -7,6 +7,10 @@
     "jaeger": {
       "type": "http",
       "url": "https://jaeger-mcp.boykush.com/mcp"
+    },
+    "catalog": {
+      "type": "http",
+      "url": "https://catalog-mcp.boykush.com/mcp"
     }
   }
 }
