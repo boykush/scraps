@@ -121,7 +121,7 @@ jobs:
       # goes out as the repo-writer App, with a token that reaches the tap alone.
       - name: Generate the repo-writer App token
         id: app-token
-        uses: boykush/workflows/.github/actions/github-app-token@415b1de0c67e121f2ad4a7ee19c0cb0d2838c08a
+        uses: boykush/workflows/.github/actions/github-app-token@2641bff666d4e5539b6a8704839035eca3a49ae0
         with:
           app: repo-writer
           repositories: homebrew-tap
