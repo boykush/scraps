@@ -12,7 +12,7 @@ permissions: {}
 
 jobs:
   ai-review:
-    uses: boykush/workflows/.github/workflows/ai-review.yml@2641bff666d4e5539b6a8704839035eca3a49ae0
+    uses: boykush/workflows/.github/workflows/ai-review.yml@deacd0b7e59cf43c0c90e2909f1422cf4d81db38
     permissions:
       contents: read
       pull-requests: read
