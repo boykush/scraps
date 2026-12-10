@@ -18,7 +18,7 @@ anyhow = "=1.0.105"
 thiserror = "=2.0.21"
 url = { version = "=2.5.9", features = ["serde"] }
 itertools = "=0.15.0"
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 # preserve_order keeps frontmatter keys in the order the author wrote them,
 # which is the point of passing them through untouched.
 serde_json = { version = "=1.0.157", features = ["preserve_order"] }
