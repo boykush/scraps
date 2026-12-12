@@ -1,0 +1,6 @@
+# Style Dictionary reaches glob and minimatch through @bundled-es-modules/glob, which still asks for
+# glob 13. Every glob before 14.0.6 and every minimatch from 7 to 11.0.7 has an open advisory, so the
+# build tooling is held on the fixed lines until that bundle moves on.
+overrides:
+  glob: ^14.0.6
+  minimatch: ^11.0.8
