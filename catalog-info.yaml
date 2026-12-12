@@ -29,4 +29,4 @@ spec:
     - component:infrastructure-as-code
     - component:workflows
     - resource:github-pages
-    - resource:repo-writer-app
+    - resource:boykush-repo-writer
