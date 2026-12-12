@@ -7,6 +7,8 @@ use comrak::{
 pub(super) fn options() -> Options<'static> {
     let mut opts = Options::default();
     opts.extension.wikilinks_title_after_pipe = true;
+    // Embeds are found by `expose_embed_wikilinks`, not by comrak.
+    opts.extension.wikilinks_ignore_embeds = true;
     opts.extension.tasklist = true;
     opts.parse.relaxed_tasklist_matching = true;
     opts

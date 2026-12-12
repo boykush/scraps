@@ -48,7 +48,7 @@ pub fn wiki_refs(text: &str) -> Vec<WikiRef> {
                 let line = node.data().sourcepos.start.line;
                 return MdLinkRef::new(url, collect_text(node), line).map(WikiRef::MdLink);
             }
-            let NodeValue::WikiLink(NodeWikiLink { url }) = &node.data().value else {
+            let NodeValue::WikiLink(NodeWikiLink { url, .. }) = &node.data().value else {
                 return None;
             };
             if url.is_empty() {

@@ -63,6 +63,8 @@ fn options() -> Options<'static> {
     Options {
         extension: Extension {
             wikilinks_title_after_pipe: true,
+            // Embeds are found by `expose_embed_wikilinks`, not by comrak.
+            wikilinks_ignore_embeds: true,
             autolink: true,
             table: true,
             strikethrough: true,
@@ -221,7 +223,7 @@ fn transform_wiki_refs<'a>(
         .collect();
     for node in wiki_nodes {
         let url = match &node.data().value {
-            NodeValue::WikiLink(NodeWikiLink { url }) => url.clone(),
+            NodeValue::WikiLink(NodeWikiLink { url, .. }) => url.clone(),
             _ => continue,
         };
 
@@ -763,6 +765,12 @@ mod tests {
                 ContentElement::Raw("</p>\n".to_string()),
             ])
         )
+    }
+
+    #[rstest]
+    fn it_to_html_preserves_embed_syntax(base_url: BaseUrl) {
+        let content = to_content("![[target]]", &None, &base_url, EmbedMode::Preserve);
+        assert_eq!(content.to_string(), "<p>![[target]]</p>\n");
     }
 
     const FRONTED: &str =
