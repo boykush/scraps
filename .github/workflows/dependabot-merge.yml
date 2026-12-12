@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   merge:
-    uses: boykush/workflows/.github/workflows/dependabot-merge.yml@deacd0b7e59cf43c0c90e2909f1422cf4d81db38 # v1.0.0
+    uses: boykush/workflows/.github/workflows/dependabot-merge.yml@0e5aa6398d01faefeca7a74736c4facc68bf90c2 # v1.3.0
     permissions:
       contents: read
       pull-requests: read
