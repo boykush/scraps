@@ -11,6 +11,7 @@
                             <span class="title">{{ scrap.title }}</span>
                             {% if scrap.ctx %}<span class="ctx">{{ scrap.ctx }}</span>{% endif %}
                             {% if scrap.scrap_type %}<span class="type">{{ scrap.scrap_type }}</span>{% endif %}
+                            {% if scrap.status %}<span class="status">{{ scrap.status }}</span>{% endif %}
                         </span>
                         {% if scrap.summary %}<span class="summary">{{ scrap.summary }}</span>{% endif %}
                     </span>
@@ -33,6 +34,7 @@
             <li class="item">
                 <a class="link" href="{{ base_url }}{{ scrap.url_path }}">
                     <span class="title">{{ scrap.title }}</span>
+                    {% if scrap.status %}<span class="status">{{ scrap.status }}</span>{% endif %}
                     {% if scrap.ctx %}<span class="ctx">{{ scrap.ctx }}</span>{% endif %}
                 </a>
             </li>

@@ -3,6 +3,7 @@ pub mod content;
 pub mod context;
 pub mod generated;
 pub mod key;
+pub mod lifecycle;
 pub mod page_path;
 pub mod scrap;
 pub mod source;

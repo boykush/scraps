@@ -3,7 +3,7 @@ use std::path::Path;
 
 use crate::cli::config::scrap_config::ScrapConfig;
 use crate::cli::json::scrap::{
-    CodeBlockJson, GeneratedJson, HeadingJson, SourceJson, VerifiedJson,
+    CodeBlockJson, GeneratedJson, HeadingJson, SourceJson, SupersededByJson, VerifiedJson,
 };
 use crate::cli::path_resolver::PathResolver;
 use crate::cli::scrap_arg::scrap_key;
@@ -26,6 +26,8 @@ const FIELD_GENERATED: &str = "generated";
 const FIELD_VERIFIED: &str = "verified";
 const FIELD_SOURCES: &str = "sources";
 const FIELD_RESOURCE: &str = "resource";
+const FIELD_STATUS: &str = "status";
+const FIELD_SUPERSEDED_BY: &str = "superseded_by";
 
 const DEFAULT_FIELDS: &[&str] = &[FIELD_KEY, FIELD_TITLE, FIELD_CTX, FIELD_BODY];
 const ALLOWED_FIELDS: &[&str] = &[
@@ -42,6 +44,8 @@ const ALLOWED_FIELDS: &[&str] = &[
     FIELD_VERIFIED,
     FIELD_SOURCES,
     FIELD_RESOURCE,
+    FIELD_STATUS,
+    FIELD_SUPERSEDED_BY,
 ];
 
 fn parse_fields(spec: &str) -> ScrapsResult<Vec<&'static str>> {
@@ -197,6 +201,16 @@ pub fn run(
                     }
                     FIELD_VERIFIED => {
                         let v = VerifiedJson::new(&result.verifications, result.trust_tier);
+                        out.insert(field.to_string(), serde_json::to_value(v)?);
+                    }
+                    FIELD_STATUS => {
+                        out.insert(
+                            field.to_string(),
+                            Value::String(result.status.as_str().to_string()),
+                        );
+                    }
+                    FIELD_SUPERSEDED_BY => {
+                        let v = result.superseded_by.as_ref().map(SupersededByJson::from);
                         out.insert(field.to_string(), serde_json::to_value(v)?);
                     }
                     _ => unreachable!("validated by parse_fields"),
@@ -522,6 +536,34 @@ mod tests {
 
         assert_eq!(with.trim(), r#"{"resource":"https://example.com/post"}"#);
         assert_eq!(without.trim(), r#"{"resource":null}"#);
+    }
+
+    #[rstest]
+    fn run_json_field_projection_supports_the_lifecycle(
+        #[from(temp_scrap_project)] project: TempScrapProject,
+    ) {
+        project
+            .add_config(b"")
+            .add_scrap(
+                "Tools/Cursor.md",
+                b"---\nstatus: deprecated\nsuperseded_by: Zed.md\n---\n\n# Cursor\n",
+            )
+            .add_scrap("post.md", b"# Post\n")
+            .add_scrap("idea.md", b"---\nstatus: archived\n---\n\n# Idea\n");
+
+        let get = |key: &str| run_get(key, None, None, Some("status,superseded_by"), &project);
+        assert_eq!(
+            get("Tools/Cursor").unwrap().trim(),
+            r#"{"status":"deprecated","superseded_by":{"path":"Zed.md","key":"Tools/Zed"}}"#
+        );
+        assert_eq!(
+            get("post").unwrap().trim(),
+            r#"{"status":"stable","superseded_by":null}"#
+        );
+        assert_eq!(
+            get("idea").unwrap().trim(),
+            r#"{"status":"archived","superseded_by":null}"#
+        );
     }
 
     #[rstest]

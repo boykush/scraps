@@ -3,10 +3,11 @@
 // their own under Chrome and Content; this exists because the spacing between
 // them, and the linked-scraps list closing the page, only read in context.
 
-const link = ({ title, ctx }) => `
+const link = ({ title, ctx, status }) => `
   <li class="item">
     <a class="link" href="#">
       <span class="title">${title}</span>
+      ${status ? `<span class="status">${status}</span>` : ''}
       ${ctx ? `<span class="ctx">${ctx}</span>` : ''}
     </a>
   </li>`;
@@ -27,6 +28,7 @@ const page = ({
   date,
   generated,
   verified,
+  status,
   resource,
   content,
   backlinks = [],
@@ -51,6 +53,15 @@ const page = ({
     ${
       verified
         ? `<p class="verified">verified by <span class="actor">${verified.by}</span> <span class="tier">(${verified.tier})</span></p>`
+        : ''
+    }
+    ${
+      status
+        ? `<p class="status">status <span class="name">${status.name}</span>${
+            status.supersededBy
+              ? ` &#183; superseded by <a class="link" href="#">${status.supersededBy}</a>`
+              : ''
+          }</p>`
         : ''
     }
     ${resource ? `<p class="resource">resource <a class="link" href="#">${resource}</a></p>` : ''}
@@ -189,6 +200,26 @@ export const WithFrontmatter = {
       resource: 'https://example.com/blog/introducing-okf',
       content: '<p>A summary of the announcement, written by an agent and reviewed by a person.</p>',
       backlinks: LINKED.slice(0, 2),
+    }),
+};
+
+export const Deprecated = {
+  name: 'Deprecated',
+  parameters: {
+    docs: {
+      description: {
+        story: 'A scrap whose status is not stable names it under the title, and the scrap that replaces it when there is one.',
+      },
+    },
+  },
+  render: () =>
+    page({
+      ctx: 'Tools',
+      title: 'Cursor',
+      date: '2026-03-02',
+      status: { name: 'deprecated', supersededBy: 'Zed' },
+      content: '<p>Kept for the links that point here; no longer followed.</p>',
+      backlinks: LINKED.slice(0, 1),
     }),
 };
 

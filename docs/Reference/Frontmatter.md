@@ -5,7 +5,7 @@ type: Reference
 #[[Notation/Frontmatter]]
 
 Scraps reads a YAML frontmatter block when a file has one, and requires
-none. It reads the eight keys below, all defined by the Open Knowledge
+none. It reads the ten keys below, all defined by the Open Knowledge
 Format, and ignores every other key.
 
 ```markdown
@@ -32,6 +32,8 @@ The body starts here.
 | `verified` | Who confirmed the scrap's content, and when |
 | `resource` | What the scrap is about |
 | `sources` | The materials the scrap's content derives from |
+| `status` | Where the scrap stands in its lifecycle |
+| `superseded_by` | The scrap that replaces a deprecated one |
 
 ### `title`
 
@@ -229,6 +231,62 @@ read.
 The static site lists the sources after the scrap's body, linking those
 whose `resource` is a web URL; see [[Reference/Static Site/Sources]].
 
+### `status`
+
+A single string: `draft`, `stable` or `deprecated`.
+
+```yaml
+status: deprecated
+superseded_by: Zed.md
+```
+
+| Value | Read as |
+|---|---|
+| `draft` | Not reviewed yet, possibly incomplete |
+| `stable` | Current knowledge, ready to read |
+| `deprecated` | Kept for its links and its history, no longer current |
+
+A scrap without the key, or with one that is blank or not a string, is
+`stable`. Surrounding whitespace is trimmed and the value is otherwise
+compared as written, so `Deprecated` is not `deprecated`. A value outside
+the list is kept as written: it is not `stable`, and every output shows it
+as it is.
+
+To retire a scrap you no longer keep up, leave the file where it is and set
+`status: deprecated`: links to it keep resolving, and readers are told
+before the body that it is no longer current.
+
+`scraps get --json status` returns the value, `stable` when the key is
+absent. Each `scraps search --json` hit, and each hit of the MCP
+`search_scraps` tool, carries `status` only when it is not `stable`, so a
+reader can leave out or mark what is not current without fetching every
+scrap.
+
+On the static site a scrap that is not `stable` names its status under the
+title, as `status <value>`, and every list that shows it, the index and tag
+pages and the links and backlinks of a page, marks its row with the value.
+A `stable` scrap shows no line and no mark. Nothing is
+withheld or reordered by the status: a deprecated scrap keeps its page, its
+place in every list and its search hits.
+
+### `superseded_by`
+
+A single string: the path of the `.md` file of the scrap that replaces this
+one. It is read only alongside `status: deprecated` and ignored otherwise.
+The path resolves as a Markdown link does: from the wiki root when it starts
+with `/`, otherwise from the folder holding the scrap, and a `#heading` is
+dropped.
+
+`scraps get --json superseded_by` returns `{ path, key }`: `path` as written
+and `key` the scrap it resolves to, `null` when it is no path to a scrap
+file inside the wiki. The field is `null` when the scrap is not deprecated
+or names no replacement.
+
+On the static site the status line links to the replacement, as
+`superseded by <title>`, when the path names a scrap of the wiki. The path
+is not a link between scraps: it adds nothing to `scraps links` or
+`scraps backlinks`, and a path naming no scrap raises no lint warning.
+
 ## Reading rules
 
 Frontmatter never fails a command and raises no lint warning of its own:
@@ -242,7 +300,9 @@ naming no scrap.
   `description` that is not a non-empty string, a `generated` that is not a
   mapping with a non-empty `by`, a `verified` entry without
   a non-empty `by` or whose `at` is not a datetime with an offset, a
-  `sources` entry without a non-empty `resource`. Within a readable
+  `sources` entry without a non-empty `resource`, a `status` that is not a
+  non-empty string (read as `stable`), a `superseded_by` that is not a
+  non-empty string. Within a readable
   `sources` entry, an optional key of the wrong shape is dropped and the
   entry kept.
 - Keys Scraps does not read are ignored: no command, tool or page shows
@@ -262,8 +322,8 @@ A block Scraps reads is metadata, not content:
 
 - The static site leaves it out of the scrap's page, of the summary derived
   for index pages, and of any page that embeds the scrap. Only `title`,
-  `description`, `generated`, `verified`, `resource` and `sources` are
-  shown, where the keys say so above.
+  `description`, `generated`, `verified`, `status`, `superseded_by`,
+  `resource` and `sources` are shown, where the keys say so above.
 - Nothing in it is read as structure: no heading, code block, image, task,
   `[[ ]]` reference or Markdown link comes out of the YAML, and
   `scraps search` does not match its text, the `title` apart.
@@ -276,11 +336,12 @@ A block Scraps reads is metadata, not content:
 
 ## Open Knowledge Format
 
-`title`, `tags`, `type`, `description`, `resource`, `generated`, `verified` and `sources` are keys the
+`title`, `tags`, `type`, `description`, `resource`, `generated`, `verified`, `sources`, `status` and `superseded_by` are keys the
 [Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md)
 (OKF) defines, so files written for OKF bring their titles, tags, types,
-descriptions, resources, authors, confirmations and sources with them. Scraps reads `verified` as an OKF
-consumer does, deriving the trust tier from it alone. OKF's concept ID, the file path without `.md`, is
+descriptions, resources, authors, confirmations, sources and lifecycles with them. Scraps reads `verified` as an OKF
+consumer does, deriving the trust tier from it alone, and `status` as one,
+showing a value outside OKF's list as written. OKF's concept ID, the file path without `.md`, is
 the scrap's key.
 The reverse is not asked for: OKF requires `type` on every document, Scraps
 on none.

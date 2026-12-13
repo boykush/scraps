@@ -7,6 +7,7 @@ use crate::markdown::query::{CodeBlock, Heading, ScrapFacts, TaskItem, WikiRef};
 use crate::nfc::nfc;
 
 use super::generated::{Generated, frontmatter_generated};
+use super::lifecycle::{Status, SupersededBy, frontmatter_status, frontmatter_superseded_by};
 use super::source::{Source, SourceLink, frontmatter_sources};
 use super::verification::{TrustTier, Verification, frontmatter_verifications};
 use super::{context::Ctx, key::ScrapKey, stem::Stem, tag::Tag};
@@ -171,6 +172,18 @@ impl Scrap {
 
     pub fn trust_tier(&self) -> TrustTier {
         TrustTier::of(&self.verifications())
+    }
+
+    /// Where the scrap stands in its lifecycle: the frontmatter `status`,
+    /// `stable` when it has none.
+    pub fn status(&self) -> Status {
+        frontmatter_status(self.frontmatter())
+    }
+
+    /// The scrap a deprecated scrap points readers to, resolved from the
+    /// folder holding this one.
+    pub fn superseded_by(&self) -> Option<SupersededBy> {
+        frontmatter_superseded_by(self.frontmatter(), &self.ctx)
     }
 
     /// What the scrap's content derives from: the readable entries of the
@@ -656,6 +669,21 @@ mod tests {
         );
         assert_eq!(scrap.verifications()[0].by, "human:alice");
         assert_eq!(scrap.trust_tier(), TrustTier::HumanReviewed);
+    }
+
+    #[test]
+    fn it_reads_the_frontmatter_lifecycle_from_its_folder() {
+        let scrap = Scrap::new(
+            "Cursor",
+            &Some("Tools".into()),
+            "---\nstatus: deprecated\nsuperseded_by: Zed.md\n---\n\nbody\n",
+        );
+        assert_eq!(scrap.status(), Status::Deprecated);
+        assert_eq!(
+            scrap.superseded_by().unwrap().target,
+            Some(ScrapKey::from_path_str("Tools/Zed"))
+        );
+        assert_eq!(Scrap::new("foo", &None, "body").status(), Status::Stable);
     }
 
     #[rstest]

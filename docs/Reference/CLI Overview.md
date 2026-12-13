@@ -76,11 +76,12 @@ scraps get "Book/Title" --heading "Install" --json body,headings
 ```
 
 Allowed fields are `key`, `title`, `ctx`, `body`, `headings`, `code_blocks`,
-`images`, `type`, `description`, `generated`, `verified`, `sources`, and `resource`. `type` and `description` are the
+`images`, `type`, `description`, `generated`, `verified`, `sources`, `resource`, `status`, and `superseded_by`. `type` and `description` are the
 scrap's frontmatter type and description, each `null` when it has none. `generated` is who wrote the content and when,
 `{ by, at? }` or `null`. `verified` is the scrap's trust tier and
 confirmations, `{ tier, entries }`, `sources` the materials it
-derives from, and `resource` what it is about, `null` when it has none. What `body` leaves out and what the line
+derives from, and `resource` what it is about, `null` when it has none. `status` is the scrap's lifecycle,
+`stable` when it has none, and `superseded_by` the replacement of a deprecated scrap, `{ path, key }` or `null`. What `body` leaves out and what the line
 numbers in `headings` and `code_blocks` count is in
 [[Reference/Frontmatter]].
 Reference navigation stays separate: use `scraps links`, `scraps backlinks`,

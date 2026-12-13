@@ -1,6 +1,6 @@
 use crate::ir::loader;
 use crate::mcp::json::scrap::{
-    CodeBlockJson, GeneratedJson, HeadingJson, SourceJson, VerifiedJson,
+    CodeBlockJson, GeneratedJson, HeadingJson, SourceJson, SupersededByJson, VerifiedJson,
 };
 use crate::mcp::scrap_target;
 use crate::usecase::scrap::get::usecase::GetScrapUsecase;
@@ -27,6 +27,8 @@ const FIELD_GENERATED: &str = "generated";
 const FIELD_VERIFIED: &str = "verified";
 const FIELD_SOURCES: &str = "sources";
 const FIELD_RESOURCE: &str = "resource";
+const FIELD_STATUS: &str = "status";
+const FIELD_SUPERSEDED_BY: &str = "superseded_by";
 
 const DEFAULT_FIELDS: &[&str] = &[FIELD_KEY, FIELD_TITLE, FIELD_CTX, FIELD_BODY];
 const ALLOWED_FIELDS: &[&str] = &[
@@ -42,6 +44,8 @@ const ALLOWED_FIELDS: &[&str] = &[
     FIELD_VERIFIED,
     FIELD_SOURCES,
     FIELD_RESOURCE,
+    FIELD_STATUS,
+    FIELD_SUPERSEDED_BY,
 ];
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -57,7 +61,7 @@ pub struct GetScrapRequest {
     pub heading: Option<String>,
     /// Optional projection of fields to include. Defaults to ["key", "title", "ctx", "body"].
     /// Allowed: "key", "title", "ctx", "body", "headings", "code_blocks", "type", "description",
-    /// "generated", "verified", "sources", "resource".
+    /// "generated", "verified", "sources", "resource", "status", "superseded_by".
     pub fields: Option<Vec<String>>,
 }
 
@@ -249,6 +253,25 @@ pub async fn get_scrap(
                 out.insert(
                     field.to_string(),
                     serde_json::to_value(sources).map_err(|e| {
+                        ErrorData::new(
+                            ErrorCode(-32005),
+                            format!("JSON serialization failed: {e}"),
+                            None,
+                        )
+                    })?,
+                );
+            }
+            FIELD_STATUS => {
+                out.insert(
+                    field.to_string(),
+                    Value::String(result.status.as_str().to_string()),
+                );
+            }
+            FIELD_SUPERSEDED_BY => {
+                let v = result.superseded_by.as_ref().map(SupersededByJson::from);
+                out.insert(
+                    field.to_string(),
+                    serde_json::to_value(v).map_err(|e| {
                         ErrorData::new(
                             ErrorCode(-32005),
                             format!("JSON serialization failed: {e}"),

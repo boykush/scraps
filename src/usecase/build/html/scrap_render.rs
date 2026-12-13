@@ -24,6 +24,7 @@ use super::serde::scrap_detail::ScrapDetailTera;
 use super::serde::scrap_graph::ScrapGraphTera;
 use super::serde::scrap_type::TypeTera;
 use super::serde::source::{ResourceTera, SourceTera};
+use super::serde::status::StatusTera;
 use super::serde::tag::TagTera;
 use super::serde::verified::VerifiedTera;
 
@@ -102,6 +103,10 @@ impl ScrapRender {
 
         if let Some(verified) = VerifiedTera::new(&scrap.verifications()) {
             context.insert("verified", &verified);
+        }
+
+        if let Some(status) = StatusTera::new(scrap, scraps_by_key) {
+            context.insert("status", &status);
         }
 
         if let Some(resource) = scrap.resource() {
