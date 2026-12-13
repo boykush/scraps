@@ -1,0 +1,45 @@
+# Managed by Terraform (boykush/github-management): this file is distributed by
+# the github_repository_file resource. Edits made directly in a target repo are
+# overwritten on the next `terraform apply` — change templates/dependabot-merged.yml instead.
+name: dependabot-merged
+
+# main, not the pull request: boykush-repo-writer trusts this file only as merged
+# there (boykush/infrastructure-as-code), so a branch's copy cannot sign.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: notify
+    # A squash-merged Dependabot pull request keeps Dependabot as the commit's author.
+    # Any other push skips the job, and a job skipped by `if:` bills nothing.
+    if: github.event.head_commit.author.email == '49699333+dependabot[bot]@users.noreply.github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write # sign as the boykush-repo-writer App
+    steps:
+      - name: Generate writer App token
+        id: writer
+        uses: boykush/workflows/.github/actions/github-app-token@0e5aa6398d01faefeca7a74736c4facc68bf90c2 # v1.3.0
+        with:
+          app: boykush-repo-writer
+          repositories: github-management
+          permission-contents: write # what a repository_dispatch asks for
+
+      # github-management's dependabot-sla closes the issue of the alert this fixed.
+      - name: Tell github-management
+        env:
+          GH_TOKEN: ${{ steps.writer.outputs.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh api repos/boykush/github-management/dispatches --method POST \
+            --field event_type=dependabot-merged \
+            --field "client_payload[repository]=$REPO" \
+            --field "client_payload[sha]=$SHA" >/dev/null
+          echo "+ told github-management about $REPO@$SHA"
