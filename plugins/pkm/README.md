@@ -50,7 +50,7 @@ Learn a URL, article, talk, or term together with the user. The skill explains t
 
 ### `/verify [page]`
 
-Re-check an existing page against today's primary sources together with the user. Changed claims are explained and checked the way `learn` checks a new page, and only what the user confirmed is rewritten. A page that checks out gets the agent's own `verified` entry, and the user's too when they confirm the page as a whole, which makes it `human-reviewed`. With no page named, it takes stock of the wiki and proposes the pages most likely to have drifted.
+Re-check an existing page against today's primary sources together with the user. Changed claims are explained and checked the way `learn` checks a new page, and only what the user confirmed is rewritten. A page that checks out gets the agent's own `verified` entry, and the user's too when they confirm the page as a whole, which makes it `human-reviewed`. With no page named, it takes stock of the wiki and proposes the pages most likely to have drifted. A page the user no longer follows is retired instead: its frontmatter `status` becomes `deprecated`, with `superseded_by` naming a page that replaces it, so its links keep resolving and the next stocktaking leaves it out.
 
 ### `/recall [key]`
 
