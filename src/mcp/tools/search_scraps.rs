@@ -1,5 +1,5 @@
 use crate::ir::loader;
-use crate::mcp::json::scrap::SearchHitJson;
+use crate::mcp::json::scrap::{SearchHitJson, hit_status};
 use crate::usecase::search::usecase::SearchUsecase;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::ErrorCode;
@@ -79,6 +79,7 @@ pub async fn search_scraps(
         .into_iter()
         .map(|result| SearchHitJson {
             scrap: (&result.scrap).into(),
+            status: hit_status(&result.status),
             description: result.description,
         })
         .collect();

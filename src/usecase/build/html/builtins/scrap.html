@@ -35,6 +35,9 @@
         {% if verified %}
             <p class="verified">verified by <span class="actor">{{ verified.by }}</span> <span class="tier">({{ verified.tier }})</span></p>
         {% endif %}
+        {% if status %}
+            <p class="status">status <span class="name">{{ status.name }}</span>{% if status.superseded_by %} &#183; superseded by <a class="link" href="{{ base_url }}{{ status.superseded_by.url_path }}">{{ status.superseded_by.title }}</a>{% endif %}</p>
+        {% endif %}
         {% if scrap_resource %}
             <p class="resource">resource {% if scrap_resource.href %}<a class="link" href="{{ scrap_resource.href }}">{{ scrap_resource.resource }}</a>{% else %}<span class="name">{{ scrap_resource.resource }}</span>{% endif %}</p>
         {% endif %}

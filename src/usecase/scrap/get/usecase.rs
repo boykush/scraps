@@ -2,6 +2,7 @@ use crate::error::ScrapsResult;
 use crate::usecase::scrap::scrap_ref::{ScrapRef, find_scrap};
 use scraps_libs::model::generated::Generated;
 use scraps_libs::model::key::ScrapKey;
+use scraps_libs::model::lifecycle::{Status, SupersededBy};
 use scraps_libs::model::scrap::Scrap;
 use scraps_libs::model::source::Source;
 use scraps_libs::model::verification::{TrustTier, Verification};
@@ -18,6 +19,8 @@ pub struct GetScrapResult {
     pub trust_tier: TrustTier,
     pub sources: Vec<Source>,
     pub resource: Option<String>,
+    pub status: Status,
+    pub superseded_by: Option<SupersededBy>,
 }
 
 pub struct GetScrapUsecase;
@@ -40,6 +43,8 @@ impl GetScrapUsecase {
             trust_tier: target_scrap.trust_tier(),
             sources: target_scrap.sources(),
             resource: target_scrap.resource().map(str::to_string),
+            status: target_scrap.status(),
+            superseded_by: target_scrap.superseded_by(),
         })
     }
 }

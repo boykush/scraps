@@ -2,6 +2,8 @@ use itertools::Itertools;
 
 use scraps_libs::model::{page_path::PagePath, scrap::Scrap};
 
+use super::status::marked_status;
+
 #[derive(serde::Serialize, Clone, PartialEq, Debug)]
 struct SerializeLinkScrap {
     ctx: Option<String>,
@@ -10,6 +12,8 @@ struct SerializeLinkScrap {
     title: String,
     /// Page URL relative to `base_url`, already percent-encoded.
     url_path: String,
+    /// Left out for a `stable` scrap, so only the rest are marked.
+    status: Option<String>,
 }
 
 impl SerializeLinkScrap {
@@ -20,6 +24,7 @@ impl SerializeLinkScrap {
             key: scrap.self_key().to_string(),
             title: scrap.title().to_string(),
             url_path,
+            status: marked_status(scrap),
         }
     }
 }

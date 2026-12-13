@@ -3,6 +3,7 @@ use crate::usecase::scrap::scrap_ref::ScrapRef;
 use chrono::SecondsFormat;
 use scraps_libs::markdown::query::{CodeBlock, Heading};
 use scraps_libs::model::generated::Generated;
+use scraps_libs::model::lifecycle::{Status, SupersededBy};
 use scraps_libs::model::source::Source;
 use scraps_libs::model::verification::{TrustTier, Verification};
 use serde::Serialize;
@@ -34,6 +35,8 @@ pub struct SearchHitJson {
     pub scrap: ScrapRefJson,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -118,6 +121,29 @@ impl VerifiedJson {
                     at: v.at.to_rfc3339_opts(SecondsFormat::AutoSi, true),
                 })
                 .collect(),
+        }
+    }
+}
+
+/// The status a search hit carries: left out when it is the default,
+/// `stable`, so only scraps that are not current knowledge are marked.
+pub fn hit_status(status: &Status) -> Option<String> {
+    (!status.is_stable()).then(|| status.as_str().to_string())
+}
+
+/// Where a deprecated scrap points readers: the path as written, and the key
+/// it resolves to, `None` when it names no scrap file inside the wiki.
+#[derive(Debug, Serialize)]
+pub struct SupersededByJson {
+    pub path: String,
+    pub key: Option<String>,
+}
+
+impl From<&SupersededBy> for SupersededByJson {
+    fn from(superseded_by: &SupersededBy) -> Self {
+        Self {
+            path: superseded_by.path.clone(),
+            key: superseded_by.target.as_ref().map(|key| key.to_string()),
         }
     }
 }

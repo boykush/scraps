@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use crate::error::ScrapsResult;
 use crate::usecase::scrap::scrap_ref::ScrapRef;
+use scraps_libs::model::lifecycle::Status;
 use scraps_libs::model::scrap::Scrap;
 
 use scraps_libs::search::engine::{SearchEngine, SearchLogic};
@@ -11,6 +12,7 @@ use scraps_libs::search::fuzzy_engine::FuzzySearchEngine;
 pub struct SearchResult {
     pub scrap: ScrapRef,
     pub description: Option<String>,
+    pub status: Status,
 }
 
 pub struct SearchUsecase;
@@ -57,6 +59,7 @@ impl SearchUsecase {
                 scrap_map.get(&result.key).map(|scrap| SearchResult {
                     scrap: (*scrap).into(),
                     description: scrap.description().map(str::to_string),
+                    status: scrap.status(),
                 })
             })
             .collect();

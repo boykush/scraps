@@ -7,7 +7,7 @@ use comfy_table::{Cell, Table};
 use serde::{Deserialize, Serialize};
 
 use crate::cli::config::scrap_config::ScrapConfig;
-use crate::cli::json::scrap::SearchHitJson;
+use crate::cli::json::scrap::{SearchHitJson, hit_status};
 use crate::cli::path_resolver::PathResolver;
 use crate::error::ScrapsResult;
 use crate::ir::loader;
@@ -45,6 +45,7 @@ pub fn run(
         .into_iter()
         .map(|r| SearchHitJson {
             scrap: (&r.scrap).into(),
+            status: hit_status(&r.status),
             description: r.description,
         })
         .collect();
@@ -86,6 +87,7 @@ mod tests {
     use super::*;
     use crate::test_fixtures::{TempScrapProject, temp_scrap_project};
     use rstest::rstest;
+    use serde_json::Value;
 
     #[rstest]
     fn run_text_outputs_titles(#[from(temp_scrap_project)] project: TempScrapProject) {
@@ -141,6 +143,34 @@ mod tests {
         assert!(titles.contains(&"rust-basics"));
         assert!(titles.contains(&"ownership"));
         assert!(!titles.contains(&"python"));
+    }
+
+    #[rstest]
+    fn run_json_marks_only_the_hits_that_are_not_stable(
+        #[from(temp_scrap_project)] project: TempScrapProject,
+    ) {
+        project
+            .add_config(b"")
+            .add_scrap("cursor.md", b"---\nstatus: deprecated\n---\n\n# Cursor\n")
+            .add_scrap("cursive.md", b"---\nstatus: stable\n---\n\n# Cursive\n");
+
+        let mut buf = Vec::new();
+        run(
+            "cursor",
+            100,
+            SearchLogic::Or,
+            true,
+            Some(project.project_root.as_path()),
+            &mut buf,
+        )
+        .unwrap();
+        let output: Value = serde_json::from_str(&String::from_utf8(buf).unwrap()).unwrap();
+        let hits = output["results"].as_array().unwrap();
+        let cursor = hits.iter().find(|h| h["key"] == "cursor").unwrap();
+        assert_eq!(cursor["status"], "deprecated");
+        for hit in hits.iter().filter(|h| h["key"] != "cursor") {
+            assert!(hit.get("status").is_none());
+        }
     }
 
     #[rstest]

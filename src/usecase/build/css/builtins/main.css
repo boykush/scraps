@@ -711,6 +711,18 @@ ul.scrap-rows {
         color: var(--color-text-muted);
     }
 
+    /* A scrap that is not current knowledge is marked like its type, in the
+       colour the page's status line uses. */
+    span.status {
+        flex-shrink: 0;
+        padding: 0 var(--space-1);
+        border: var(--border-hairline) solid currentColor;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-xs);
+        color: var(--color-syntax-deleted);
+    }
+
     span.summary {
         font-size: var(--font-size-sm);
         line-height: 1.45;
@@ -783,6 +795,14 @@ ul.scrap-links {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    span.status {
+        flex-shrink: 0;
+        margin-right: auto;
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-xs);
+        color: var(--color-syntax-deleted);
     }
 
     span.ctx {
@@ -931,6 +951,20 @@ div.scrap p.verified {
 
     & .actor {
         color: var(--color-text);
+    }
+}
+
+/* status — shown only when a scrap is not current knowledge, so the reader
+   learns before the body that it is kept for links and history. */
+div.scrap p.status {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+
+    & .name {
+        color: var(--color-syntax-deleted);
     }
 }
 

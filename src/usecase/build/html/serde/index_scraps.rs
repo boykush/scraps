@@ -5,6 +5,7 @@ use rayon::prelude::*;
 use scraps_libs::model::page_path::PagePath;
 use url::Url;
 
+use super::status::marked_status;
 use crate::usecase::build::model::{
     backlinks_map::BacklinksMap,
     scrap_detail::{ScrapDetail, ScrapDetails},
@@ -30,6 +31,8 @@ struct SerializeIndexScrap {
     pub backlinks_count: usize,
     pub links_count: usize,
     scrap_type: Option<String>,
+    /// Left out for a `stable` scrap, so only the rest are marked.
+    status: Option<String>,
 }
 
 impl SerializeIndexScrap {
@@ -56,6 +59,7 @@ impl SerializeIndexScrap {
             backlinks_count,
             links_count,
             scrap_type: scrap.scrap_type().map(str::to_string),
+            status: marked_status(scrap),
         }
     }
 }
