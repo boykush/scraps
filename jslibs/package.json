@@ -7,7 +7,7 @@
     "build": "node build.mjs"
   },
   "devDependencies": {
-    "@highlightjs/cdn-assets": "11.12.0",
+    "@highlightjs/cdn-assets": "11.13.0",
     "fuse.js": "7.5.0",
     "mermaid": "12.4.1"
   }
