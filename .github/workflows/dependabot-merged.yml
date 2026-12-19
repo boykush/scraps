@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Generate writer App token
         id: writer
-        uses: boykush/workflows/.github/actions/github-app-token@0e5aa6398d01faefeca7a74736c4facc68bf90c2 # v1.3.0
+        uses: boykush/workflows/.github/actions/github-app-token@7b40b64cc95e385d3702c1ed8334a8d6b8591e92 # v1.4.0
         with:
           app: boykush-repo-writer
           repositories: github-management
