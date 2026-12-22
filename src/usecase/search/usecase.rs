@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::error::ScrapsResult;
 use crate::usecase::scrap::scrap_ref::ScrapRef;
+use scraps_libs::model::key::ScrapKey;
 use scraps_libs::model::lifecycle::Status;
 use scraps_libs::model::scrap::Scrap;
 
@@ -35,6 +36,8 @@ impl SearchUsecase {
             .map(|scrap| (scrap.self_key().to_string(), scrap))
             .collect();
 
+        let aliases = inbound_aliases(scraps);
+
         let lib_items: Vec<scraps_libs::search::result::SearchItem> = scraps
             .iter()
             .map(|scrap| {
@@ -45,6 +48,14 @@ impl SearchUsecase {
                     scrap.description(),
                     &tags,
                 )
+                .with_aliases(
+                    aliases
+                        .get(&scrap.self_key())
+                        .into_iter()
+                        .flatten()
+                        .map(String::as_str),
+                )
+                .with_headings(scrap.headings().iter().map(|heading| heading.text.as_str()))
             })
             .collect();
 
@@ -68,9 +79,22 @@ impl SearchUsecase {
     }
 }
 
+/// The names scraps link to each other by: per target, the distinct display
+/// texts of the links to it.
+fn inbound_aliases(scraps: &[Scrap]) -> HashMap<ScrapKey, HashSet<String>> {
+    let mut aliases: HashMap<ScrapKey, HashSet<String>> = HashMap::new();
+    for occurrence in scraps.iter().flat_map(Scrap::link_occurrences) {
+        if let (Some(target), Some(alias)) = (occurrence.target, occurrence.alias) {
+            aliases.entry(target).or_default().insert(alias);
+        }
+    }
+    aliases
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
     #[test]
     fn it_run() {
@@ -223,5 +247,51 @@ mod tests {
 
         let keys: Vec<String> = results.iter().map(|r| r.scrap.title.clone()).collect();
         assert_eq!(keys, vec!["tokio".to_string()]);
+    }
+
+    fn found(scraps: &[Scrap], query: &str) -> Vec<String> {
+        SearchUsecase::new()
+            .execute(scraps, query, 100, SearchLogic::And)
+            .unwrap()
+            .iter()
+            .map(|r| r.scrap.key.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn it_matches_a_heading() {
+        let scraps = vec![
+            Scrap::new("DDD", &None, "## Domain Driven Design\n\nModel first."),
+            Scrap::new("Aggregate", &None, "A pattern of domain driven design."),
+        ];
+
+        assert_eq!(found(&scraps, "driven"), ["DDD"]);
+    }
+
+    #[rstest]
+    #[case::wiki_link("[[Method/Domain Driven Design|ドメイン駆動設計]]")]
+    #[case::markdown_link("[ドメイン駆動設計](/Method/Domain%20Driven%20Design.md)")]
+    fn it_matches_the_name_another_scrap_links_it_by(#[case] link: &str) {
+        let scraps = vec![
+            Scrap::new("Reading list", &None, link),
+            Scrap::new(
+                "Domain Driven Design",
+                &Some("Method".into()),
+                "Model first.",
+            ),
+        ];
+
+        assert_eq!(
+            found(&scraps, "駆動設計"),
+            ["Method/Domain Driven Design"],
+            "the scrap the link names, not the one that writes it"
+        );
+    }
+
+    #[test]
+    fn it_ignores_an_alias_of_a_link_that_resolves_to_no_scrap() {
+        let scraps = vec![Scrap::new("Reading list", &None, "[[Missing|集約の設計]]")];
+
+        assert!(found(&scraps, "集約").is_empty());
     }
 }

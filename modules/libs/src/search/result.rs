@@ -1,15 +1,27 @@
 use crate::nfc::nfc;
 
 /// How much a match counts by where it lands: what names a scrap outranks
-/// what classifies it, which outranks what describes it.
+/// what classifies it, which outranks what outlines it, then what describes
+/// it. An alias is a name other scraps gave it, so it stays below its own.
 const NAME_WEIGHT: i64 = 4;
 const TAG_WEIGHT: i64 = 3;
+const ALIAS_WEIGHT: i64 = 3;
+const HEADING_WEIGHT: i64 = 2;
 const DESCRIPTION_WEIGHT: i64 = 1;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct SearchField {
     pub(super) text: String,
     pub(super) weight: i64,
+}
+
+impl SearchField {
+    fn new(text: &str, weight: i64) -> Self {
+        Self {
+            text: fold(text),
+            weight,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -19,8 +31,8 @@ pub struct SearchItem {
 }
 
 impl SearchItem {
-    /// Only what names or summarises a scrap: fuzzy matching across a whole
-    /// body matches nearly any keyword, and the body is what get is for.
+    /// Only what names, outlines or summarises a scrap goes in an item: the
+    /// body is what get is for.
     pub fn new(key: &str, title: Option<&str>, description: Option<&str>, tags: &[String]) -> Self {
         let names = [key].into_iter().chain(title).map(|t| (t, NAME_WEIGHT));
         let tags = tags.iter().map(|t| (t.as_str(), TAG_WEIGHT));
@@ -28,15 +40,27 @@ impl SearchItem {
         let fields = names
             .chain(tags)
             .chain(description)
-            .map(|(text, weight)| SearchField {
-                text: fold(text),
-                weight,
-            })
+            .map(|(text, weight)| SearchField::new(text, weight))
             .collect();
         Self {
             key: key.to_string(),
             fields,
         }
+    }
+
+    /// The names other scraps link to this one by.
+    pub fn with_aliases<'a>(self, aliases: impl IntoIterator<Item = &'a str>) -> Self {
+        self.with_fields(aliases, ALIAS_WEIGHT)
+    }
+
+    pub fn with_headings<'a>(self, headings: impl IntoIterator<Item = &'a str>) -> Self {
+        self.with_fields(headings, HEADING_WEIGHT)
+    }
+
+    fn with_fields<'a>(mut self, texts: impl IntoIterator<Item = &'a str>, weight: i64) -> Self {
+        self.fields
+            .extend(texts.into_iter().map(|text| SearchField::new(text, weight)));
+        self
     }
 }
 

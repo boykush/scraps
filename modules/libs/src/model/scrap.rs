@@ -21,6 +21,8 @@ pub struct LinkOccurrence {
     /// `None` when a Markdown link's path climbs out of the wiki root.
     pub target: Option<ScrapKey>,
     pub heading: Option<String>,
+    /// The text the link shows in place of the target's own name.
+    pub alias: Option<String>,
     pub line: usize,
     /// The link as written, for a Markdown link; `None` for a wiki-link.
     pub markdown: Option<String>,
@@ -256,12 +258,14 @@ fn link_occurrences<'a>(
         WikiRef::Link(link) => Some(LinkOccurrence {
             target: Some(ScrapKey::from(link)),
             heading: link.heading.clone(),
+            alias: link.alias.clone(),
             line: link.line,
             markdown: None,
         }),
         WikiRef::MdLink(link) => Some(LinkOccurrence {
             target: link.resolve(ctx),
             heading: link.heading(),
+            alias: link.alias.clone(),
             line: link.line,
             markdown: Some(link.written()),
         }),
