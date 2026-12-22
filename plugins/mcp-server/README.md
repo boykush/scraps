@@ -115,14 +115,17 @@ instead of naming tools.
 
 ### `search_scraps`
 
-Search keys, titles, descriptions and tags. Bodies are not searched: read a
-hit with `get_scrap`.
+Search keys, titles, tags, link aliases, headings and descriptions. A link
+alias is the text another scrap shows when it links to this one, as in
+`[[key|alias]]` or `[alias](/key.md)`: it finds the scrap linked to, not the
+one holding the link. The rest of the body is not searched: read a hit with
+`get_scrap`.
 
 A keyword matches where it is written, ignoring case; a keyword of four or
 more letters also matches a word that has an extra letter in it, one per
 four letters of the keyword. Hits that match more keywords come first, then
-whole-word matches before partial ones, and a key, title or tag before a
-description.
+whole-word matches before partial ones, and a key or title before a tag or
+alias, then a heading, then a description.
 
 | Parameter | Type | Required | Default | Notes |
 |---|---|---|---|---|

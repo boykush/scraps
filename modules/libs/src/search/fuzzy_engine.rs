@@ -388,6 +388,20 @@ mod tests {
     }
 
     #[rstest]
+    fn test_an_alias_ranks_with_a_tag_and_a_heading_below_both(engine: FuzzySearchEngine) {
+        let items = vec![
+            SearchItem::new("a", None, Some("Notes on rust tooling"), &[]),
+            SearchItem::new("b", None, None, &[]).with_headings(["Rust tooling"]),
+            SearchItem::new("c", None, None, &[]).with_aliases(["Rust tooling"]),
+            SearchItem::new("d", Some("Rust tooling"), None, &[]),
+        ];
+
+        let results = engine.search(&items, "rust", 100, SearchLogic::Or);
+
+        assert_eq!(keys(&results), ["d", "c", "b", "a"]);
+    }
+
+    #[rstest]
     fn test_or_ranks_by_how_many_keywords_matched(engine: FuzzySearchEngine) {
         let items = vec![
             SearchItem::new("Documentation", None, None, &[]),
