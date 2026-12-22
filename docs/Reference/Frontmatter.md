@@ -89,7 +89,9 @@ of the site-wide `description` of [[Reference/Configuration]]. A scrap
 without one keeps the derived summary and the site-wide value.
 
 `scraps get --json description` returns a single scrap's description, and
-each `scraps search --json` hit that has one carries it.
+each `scraps search --json` hit that has one carries it. `scraps search`
+matches it too, and does not read the body beyond its headings, so a word a
+reader would search by belongs here when the title and headings lack it.
 
 ### `generated`
 

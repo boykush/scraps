@@ -51,6 +51,7 @@ The page has this form:
 
 ```
 ---
+description: <What the source says, in one sentence>
 resource: <URL>
 verified:
   - by: <you, as an agent>
@@ -64,6 +65,8 @@ verified:
 - <A bullet that links an existing page the source mentions. Zero to three.>
 ```
 
+The `description` is what `scraps search` matches besides the key, tags, headings and link aliases, since it does not read the rest of the body. Write one plain sentence, in the language of the page, that tells a reader whether to open it. Prefer the source's own terms that the title lacks, so the page is found by them. It holds nothing the source does not say, and no `[[links]]`. Quote the value when it contains `: ` or ` #`, which YAML would otherwise misread.
+
 The `verified` entry says you checked the summary against the source, and nothing about the user: `by` is you as an agent, written `<producer>/<version>` (for example `claude-code/<model id>`), never a `human:` actor, and `at` is the current time (`date -u +%Y-%m-%dT%H:%M:%SZ`). It leaves the page `machine-confirmed`, which is what tells a digested page from one the user understood, and it is the date `verify` counts from when the source is revised later.
 
 The page is a summary of the source and stands for it, so the source's URL goes in the frontmatter `resource`, not in the body. Other pages that cite the source point at this page by path in their `sources`.
@@ -74,7 +77,7 @@ Place the page without a context folder by default, and add one only when step 1
 
 1. Reread the page and confirm no explanation without a link remains, and that the source mentions everything each link points at.
 2. Confirm every tag is an existing tag.
-3. Run `scraps get "<key>" --json verified` and confirm the tier is `machine-confirmed`. An entry of the wrong shape is dropped without a warning, so only this shows it was read.
+3. Run `scraps get "<key>" --json description,verified` and confirm the description is the sentence you wrote and the tier is `machine-confirmed`. A value of the wrong shape is dropped without a warning, so only this shows it was read.
 4. Run `scraps lint --rule broken-link`.
 5. Read the diff and confirm nothing changed except the one new file.
 6. Report separately: the page created with its tags and links, the decisions you made by rule, what could not be fetched from the source, the reason for a context folder if one was used, and warnings unrelated to this change.
