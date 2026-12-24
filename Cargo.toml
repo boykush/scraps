@@ -15,7 +15,7 @@ path = "modules/libs"
 [workspace.dependencies]
 aho-corasick = "=1.1.5"
 anyhow = "=1.0.105"
-thiserror = "=2.0.23"
+thiserror = "=2.0.24"
 url = { version = "=2.5.9", features = ["serde"] }
 itertools = "=0.16.0"
 serde = { version = "=1.0.230", features = ["derive"] }
