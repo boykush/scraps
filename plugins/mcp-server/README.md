@@ -153,7 +153,7 @@ field projection.
 | `title` | string | no | Still accepted in place of `key`: the file name without `.md` |
 | `ctx` | string | no | Still accepted with `title`: context folder/path |
 | `heading` | string | no | Restrict body/structure fields to this section |
-| `fields` | string[] | no | Defaults to `["key", "title", "ctx", "body"]`; allowed: `key`, `title`, `ctx`, `body`, `headings`, `code_blocks`, `type`, `description`, `generated`, `verified`, `sources`, `resource` |
+| `fields` | string[] | no | Defaults to `["key", "title", "ctx", "body"]`; allowed: `key`, `title`, `ctx`, `body`, `headings`, `code_blocks`, `type`, `description`, `generated`, `verified`, `sources`, `resource`, `status`, `superseded_by` |
 
 Returns the requested fields. Default response: `{ key, title, ctx, body }`. `type`
 and `description` are the scrap's frontmatter type and description, each
@@ -164,7 +164,9 @@ the scrap has none.
 `machine-confirmed` or `human-reviewed`) and the confirmations newest first.
 `sources` is the list of `{ resource, id?, title?, author?, last_modified? }`
 the scrap derives from, in the order written. `resource` is the URI of what
-the scrap is about, `null` when it has none.
+the scrap is about, `null` when it has none. `status` is the scrap's
+lifecycle, `stable` when it has none, and `superseded_by` is the replacement
+of a deprecated scrap, `{ path, key }` or `null`.
 
 `body` is the scrap's content without its frontmatter block. Line numbers in
 `headings` and `code_blocks` count lines of the source file, block included,
