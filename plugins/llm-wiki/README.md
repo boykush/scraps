@@ -45,7 +45,7 @@ The plugin maps directly to Andrej Karpathy's *Ingest / Query / Lint* primitives
 
 ### `/ingest [source]`
 
-Add a new scrap and integrate it into the existing graph. Sources can be a prompt, a URL, or arbitrary markdown (e.g., a previous query answer for file-back). The skill researches related scraps, drafts the new scrap with appropriate tags and `[[Wiki-links]]`, applies cross-link updates following the link direction protocol (concrete → abstract), and runs a sanity lint.
+Add a new scrap and integrate it into the existing graph. Sources can be a prompt, a URL, or arbitrary markdown (e.g., a previous query answer for file-back). The skill researches related scraps, drafts the new scrap with appropriate tags, `[[Wiki-links]]` and a one-sentence frontmatter `description` that `scraps search` matches, applies cross-link updates following the link direction protocol (concrete → abstract), and runs a sanity lint.
 
 ### `/query [question]`
 
