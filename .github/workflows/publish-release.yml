@@ -1,0 +1,61 @@
+name: Publish release
+
+# Merging a release PR publishes it: a PR titled v<version> that brings
+# Cargo.toml to that version. Its notes are the part of the PR body between
+# the release-notes markers. release.yml takes over from the Release this makes.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml]
+
+permissions: {}
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # checkout, and look for an existing release
+      pull-requests: read # read the merged release PR
+      id-token: write # sign as the boykush-repo-writer App
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the release PR
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NOTES: ${{ runner.temp }}/notes.md
+        run: .github/scripts/release-pr.sh "$GITHUB_SHA" "$NOTES" >> "$GITHUB_OUTPUT"
+
+      # A Release made with GITHUB_TOKEN would not start release.yml.
+      - name: Generate the boykush-repo-writer App token
+        if: steps.release.outputs.tag != ''
+        id: app-token
+        uses: boykush/workflows/.github/actions/github-app-token@7b40b64cc95e385d3702c1ed8334a8d6b8591e92 # v1.4.0
+        with:
+          app: boykush-repo-writer
+          permission-contents: write
+
+      - name: Publish the GitHub Release
+        if: steps.release.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag }}
+          NOTES: ${{ runner.temp }}/notes.md
+        run: |
+          set -euo pipefail
+          args=()
+          case "$TAG" in *-*) args+=(--prerelease) ;; esac
+          gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" \
+            --title "$TAG" --notes-file "$NOTES" "${args[@]}"

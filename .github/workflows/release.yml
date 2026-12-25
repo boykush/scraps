@@ -166,3 +166,25 @@ jobs:
         run: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  # Waits for Build alone: the setup action installs the binaries of the
+  # version its ref carries, whatever became of the other channels.
+  move-floating-tags:
+    name: Move floating tags
+    needs: build
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.ref, '-') }} # skip prereleases
+    permissions:
+      contents: write # move the v<major> and v<major>.<minor> tags
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # GitHub refuses GITHUB_TOKEN a tag on a commit whose workflow files differ
+      # from main's. That happens only if a workflow change lands after the
+      # release PR; the release skill says how to move the tags by hand then.
+      - name: Move the tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: .github/scripts/move-floating-tags.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"

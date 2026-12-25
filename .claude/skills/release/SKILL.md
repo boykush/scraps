@@ -1,19 +1,19 @@
 ---
 name: release
-description: Release a new version of Scraps from start to finish. Opens and merges the version-bump PR, publishes the GitHub Release with categorized notes, follows the workflow that ships the binaries, crates.io and Homebrew, then moves the floating v{major} / v{major}.{minor} tags. Use this whenever the user asks to release, cut, ship or publish a Scraps version (e.g. "release 3.1.0", "v3.0.1 をリリースして"), or to finish a release that stopped halfway, such as a merged release PR with no GitHub Release yet or floating tags still on the previous version.
+description: Release a new version of Scraps from start to finish. Opens the version-bump PR with categorized release notes in its body, merges it, which publishes the GitHub Release, then follows the workflows that ship the binaries, crates.io and Homebrew and move the floating v{major} / v{major}.{minor} tags. Use this whenever the user asks to release, cut, ship or publish a Scraps version (e.g. "release 3.1.0", "v3.0.1 をリリースして"), or to finish a release that stopped halfway, such as a merged release PR with no GitHub Release yet or floating tags still on the previous version.
 ---
 
 # Release
 
 Takes a version such as `3.1.0` (semver, no `v`); the tag is `v3.1.0`. If the user gave none, propose one from what is shipping (step 1): a breaking change means major, a feature means minor, anything else patch. Confirm it before going on.
 
-Three constraints shape the flow:
+Merging the release PR is the release. Everything after it runs in GitHub Actions, so a session needs no right to publish a Release or push a tag, and a cloud session can finish one:
 
 - `main` takes changes only through a PR that passes the checks and has the approval its rulesets require, so the version bump travels as a release PR.
-- Publishing the GitHub Release runs `.github/workflows/release.yml`. It uploads the binaries, publishes both crates to crates.io and updates `boykush/homebrew-tap`. None of that can be taken back.
-- The floating `v{major}` / `v{major}.{minor}` tags are moved from this checkout with the user's credentials. `GITHUB_TOKEN` can't move them: GitHub refuses a tag whose commit has different `.github/workflows/` from the default branch, and any workflow change merged after the release commit makes them differ.
+- `.github/workflows/publish-release.yml` publishes the GitHub Release for a merged PR titled `v<version>`, with the notes its body carries.
+- That starts `.github/workflows/release.yml`. It uploads the binaries, publishes both crates to crates.io, updates `boykush/homebrew-tap` and moves the floating tags. None of the first three can be taken back.
 
-Get the user's go-ahead before merging, before publishing and before moving the floating tags. In between, keep going without stopping. Draft the release notes yourself: the user reviews them as a whole before publishing.
+Get the user's go-ahead before merging, on the notes as a whole and knowing that the merge publishes. In between, keep going without stopping, and draft the release notes yourself.
 
 A release can stop halfway, for example when a PR is waiting on checks or a session ends. Check what already exists before starting, and resume from the first step that hasn't happened:
 
@@ -54,34 +54,18 @@ Bump the version in three places, then build so that `Cargo.lock` picks up both 
 - `modules/libs/Cargo.toml`: `version`
 - `mise run cargo:build`
 
-The diff should touch those two manifests and `Cargo.lock`, nothing else. Commit it with the message `v<version>` and push it with `git push -u origin release/v<version>`. Then open the PR with `gh pr create --base main --title "v<version>"`. Start the body with "Version bump for v<version>." and summarize what ships from step 1. Put breaking changes first, saying how to keep the old behaviour and why it changed. The release notes grow out of this summary.
+The diff should touch those two manifests and `Cargo.lock`, nothing else. Commit it with the message `v<version>` and push it with `git push -u origin release/v<version>`. Then open the PR with `gh pr create --base main --title "v<version>"`. The title has to be exactly that: it is what makes the merge publish. Start the body with "Version bump for v<version>.", then give the release notes between two markers, each alone on its line:
 
-## 3. Merge it
-
-1. `gh pr checks <number> --watch --required` waits for the checks the rulesets on `main` require.
-2. The approval comes from ai-review. Its `ai-review / review` check reviews the PR against the rules in boykush/adr and submits the verdict as a `claude[bot]` review: an approval when nothing is violated, a request for changes otherwise. The check isn't required, so the first command doesn't wait for it:
-
-   ```bash
-   gh run list --workflow=ai-review.yml --branch release/v<version> --limit 1 --json databaseId,status
-   gh run watch <run-id> --exit-status
-   gh pr view <number> --json reviewDecision
-   ```
-
-   If the run fails, or the decision is `CHANGES_REQUESTED` or `REVIEW_REQUIRED`, look at the run and the review, and tell the user. Don't look for another way to approve. The owner can bypass the approval, but that is for the user to do: never run `gh pr merge --admin`.
-3. With both in place, ask the user whether to merge.
-4. On a yes, run `gh pr merge <number> --merge`. A merge commit keeps the release as one commit on `main`, and the tag goes on it.
-
-## 4. Publish
-
-The release commit is the PR's merge commit, not the tip of `main`, which may have moved on:
-
-```bash
-sha=$(gh pr view <number> --json mergeCommit --jq .mergeCommit.oid)
-git fetch origin main --tags --force
-git show "$sha:Cargo.toml" | grep -m1 '^version'   # must be <version>
+```markdown
+<!-- release-notes:start -->
+## What's Changed
+...
+<!-- release-notes:end -->
 ```
 
-Run `generate-notes` again with `-f target_commitish="$sha"`, since PRs merged while the release PR was open ship too. Write the notes in the shape of earlier releases; `gh release view v3.0.0` is a good one to match.
+What is between them becomes the Release as written. The rest of the body, a footer included, stays in the PR.
+
+Write the notes in the shape of earlier releases; `gh release view v3.0.0` is a good one to match.
 
 - If there is a breaking change, the notes open with `## ⚠️ Breaking change`: what changed, how to keep the old behaviour, and why. Leave the section out otherwise.
 - `## What's Changed` has one line per PR, `<PR title> (#N)`, filed by the title's prefix. Show only the sections that have entries.
@@ -99,13 +83,39 @@ Run `generate-notes` again with `-f target_commitish="$sha"`, since PRs merged w
 - Under a feature, a fix users would notice, or a performance change, add a short paragraph from the PR body. Say what a user will notice, with numbers for performance. Routine maintenance stays on one line, and dependency updates can share one.
 - End with `**Full Changelog**: https://github.com/boykush/scraps/compare/<prev>...v<version>`.
 
-Write the notes to a file outside the repository, because `--notes-file` keeps backticks and `$` away from the shell. Show the user the notes, the commit and what publishing sets off. On a yes:
+Write the body to a file outside the repository and pass it with `--body-file`, which keeps backticks and `$` away from the shell. Once the PR has a number, add its own line to the notes with `gh pr edit <number> --body-file <file>`.
+
+## 3. Merge it
+
+1. `gh pr checks <number> --watch --required` waits for the checks the rulesets on `main` require.
+2. The approval comes from ai-review. Its `ai-review / review` check reviews the PR against the rules in boykush/adr and submits the verdict as a `claude[bot]` review: an approval when nothing is violated, a request for changes otherwise. The check isn't required, so the first command doesn't wait for it:
+
+   ```bash
+   gh run list --workflow=ai-review.yml --branch release/v<version> --limit 1 --json databaseId,status
+   gh run watch <run-id> --exit-status
+   gh pr view <number> --json reviewDecision
+   ```
+
+   If the run fails, or the decision is `CHANGES_REQUESTED` or `REVIEW_REQUIRED`, look at the run and the review, and tell the user. Don't look for another way to approve. The owner can bypass the approval, but that is for the user to do: never run `gh pr merge --admin`.
+3. Run `generate-notes` again: PRs merged while the release PR was open ship too. Add them to the notes in the PR body.
+4. With all of that in place, show the user the notes and ask whether to merge, saying that the merge publishes to GitHub, crates.io and Homebrew.
+5. On a yes, run `gh pr merge <number> --merge`. A merge commit keeps the release as one commit on `main`, and the tag goes on it.
+
+## 4. Check that it published
+
+```bash
+gh run list --workflow=publish-release.yml --limit 1 --json databaseId,headSha,status
+gh run watch <run-id> --exit-status
+gh release view v<version>
+```
+
+The run tags the release PR's merge commit. A pre-release version (`-rc.N`) is published as a pre-release, and the release workflow then only builds binaries.
+
+If the run fails because the PR has no notes between its markers, add them to the PR body and re-run it. If the run says there was nothing to publish, check the PR's title. To publish by hand instead, with the notes in a file and `$sha` the merge commit of the PR:
 
 ```bash
 gh release create v<version> --target "$sha" --title "v<version>" --notes-file <file>
 ```
-
-This creates the tag on GitHub at `$sha`, so nothing is tagged or pushed locally. A pre-release version (`-rc.N`) also takes `--prerelease`. The workflow then only builds binaries.
 
 ## 5. Follow the release workflow
 
@@ -114,19 +124,21 @@ gh run list --workflow=release.yml --limit 3 --json databaseId,headBranch,status
 gh run watch <run-id> --exit-status
 ```
 
-Use the run whose `headBranch` is `v<version>`. `Build` uploads the five binaries. `Update homebrew formula` and `Publish to crates.io` each start after `Build`. Any of them can fail alone and leave the release half-published, so report every job.
+Use the run whose `headBranch` is `v<version>`. `Build` uploads the five binaries. `Update homebrew formula`, `Publish to crates.io` and `Move floating tags` each start after `Build`. Any of them can fail alone and leave the release half-published, so report every job.
 
 When one fails, show `gh run view <run-id> --log-failed` and let the user decide. Re-running is not always safe. `cargo publish` rejects a version that is already on crates.io, so a re-run fails after `scraps_libs` has gone out.
 
-## 6. Move the floating tags
+## 6. Check the floating tags
 
-Skip this for a pre-release. Users of the setup action pin `boykush/scraps@v<major>` or `@v<major>.<minor>`, and the action installs the binaries of the version its ref carries. Move the tags once `Build` has succeeded, whatever happened to the other jobs. Check where they point now:
+Skip this for a pre-release. Users of the setup action pin `boykush/scraps@v<major>` or `@v<major>.<minor>`, and the action installs the binaries of the version its ref carries. `Move floating tags` points both at the release commit, and leaves a tag alone when a newer release holds it:
 
 ```bash
-git ls-remote origin refs/tags/v<major> refs/tags/v<major>.<minor>
+git ls-remote origin refs/tags/v<version> refs/tags/v<major> refs/tags/v<major>.<minor>
 ```
 
-Show the user both tags' current commits and `$sha` from step 4. On a yes, move both in one atomic push. Each lease is the commit its tag points at now, or empty for a tag that doesn't exist yet, so nothing moves if either tag changed after you looked:
+The job fails when a workflow change was merged between the release PR and the job: GitHub refuses `GITHUB_TOKEN` a tag on a commit whose `.github/workflows/` differs from the default branch. Re-running doesn't help. The tags then have to be moved from a checkout with the user's own credentials, which a cloud session doesn't have: there, give the user the command below instead.
+
+Show the user both tags' current commits and `$sha`, the release commit. On a yes, move both in one atomic push. Each lease is the commit its tag points at now, or empty for a tag that doesn't exist yet, so nothing moves if either tag changed after you looked:
 
 ```bash
 git push --atomic \
