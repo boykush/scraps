@@ -1,5 +1,8 @@
-lockfile_version: '1'
-apm_version: 0.35.0
+lockfile_version: '4'
+apm_version: 0.42.0
+manifest_targets:
+- claude
+- codex
 dependencies:
 - repo_url: boykush/adr
   name: adr-remote-mcp
@@ -38,13 +41,13 @@ dependencies:
     .claude/skills/ade-rule-dsl/references/dsl-reference.md: sha256:f1902a0e36446191ca0bdfe6542360c58ff3374e4285fec3a2c87f119ae42a84
     .claude/skills/adr-check/SKILL.md: sha256:0a96dea6cda4f3dc8e3a570befa669a5d81e506960ad19e4b61325a5c409b26d
     .claude/skills/adr-review/SKILL.md: sha256:7db35c60c4f6922baaf1118445ef6282dc4ed01454ea1ebab4ef6f358790eb67
-  content_hash: sha256:59c0853c4fef2ad5971b2a653cf2bdd9cab710a64827cd97f23b4d73c0e9dc20
+  content_hash: sha256:ebafa291bd69df9c545ba0f99d72c757c816cdfedf0ac778a97651d77f9b5595
 - repo_url: boykush/backstage-app
   name: catalog-remote-mcp
   host: github.com
-  resolved_commit: c48cf80dbdf9fba7df82089c076a826bcb344815
-  resolved_ref: c48cf80dbdf9fba7df82089c076a826bcb344815
-  version: 0.2.0
+  resolved_commit: 1adbb05ff4a4eb493c89ba473bf2399f16bd3673
+  resolved_ref: 1adbb05ff4a4eb493c89ba473bf2399f16bd3673
+  version: 0.3.0
   virtual_path: agent-plugins/catalog-remote-mcp
   is_virtual: true
   package_type: skill_bundle
@@ -54,9 +57,9 @@ dependencies:
   - .claude/skills/catalog-entity
   - .claude/skills/catalog-entity/SKILL.md
   deployed_file_hashes:
-    .agents/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
-    .claude/skills/catalog-entity/SKILL.md: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
-  content_hash: sha256:e89c3bd0993f89860eb1ef0fb5b9bc8f5ab31a8824151843a8fe2c4066e398d2
+    .agents/skills/catalog-entity/SKILL.md: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
+    .claude/skills/catalog-entity/SKILL.md: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
+  content_hash: sha256:f7e38e71d771fc441e5032511edde8b01eae2f221e2c73bee7012eb2cfcdea88
 - repo_url: boykush/infrastructure-as-code
   name: jaeger-remote-mcp
   host: github.com
@@ -66,7 +69,7 @@ dependencies:
   virtual_path: plugins/jaeger-remote-mcp
   is_virtual: true
   package_type: apm_package
-  content_hash: sha256:5533ee0caa157c5d4fc321a389518a37898ba2797492f2982381cedf293c5741
+  content_hash: sha256:70da8035a27f3b9c684c980c0e08f6c1ac3ed1590a4c353f5f44bff6b5a2650f
 deployments:
 - kind: project-relative
   target: claude
@@ -157,7 +160,7 @@ deployments:
   owners:
   - boykush/backstage-app/agent-plugins/catalog-remote-mcp
   active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
-  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+  content_hash: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
 - kind: project-relative
   target: claude
   value: .claude/skills/doc-update
@@ -211,7 +214,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dabb5baf0d67f4285f2e6b57418e87c437360a12a03e8a95d8591a189a9133b2
+  content_hash: sha256:9d1d5ebf890dfd1643caa7498191f764e691ebc77c6e7dbb6ee288103dc06378
 - kind: project-relative
   target: codex
   value: .agents/skills/ade-rule-dsl
@@ -301,7 +304,7 @@ deployments:
   owners:
   - boykush/backstage-app/agent-plugins/catalog-remote-mcp
   active_owner: boykush/backstage-app/agent-plugins/catalog-remote-mcp
-  content_hash: sha256:f0ae813299899965717f3e9b7cf269f4df4f4f0b305989d7126d49acf60d80d5
+  content_hash: sha256:e28a0684c8ba0f85d6c5480130fdfe9ff849ffe6d8aee5c9846e457f254e982f
 - kind: project-relative
   target: codex
   value: .agents/skills/doc-update
@@ -355,7 +358,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dabb5baf0d67f4285f2e6b57418e87c437360a12a03e8a95d8591a189a9133b2
+  content_hash: sha256:9d1d5ebf890dfd1643caa7498191f764e691ebc77c6e7dbb6ee288103dc06378
 - kind: uri
   target: lsp
   value: rust-analyzer
@@ -373,7 +376,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:36d4a09e8e98d7a75c71da8206656d657790a8010d2fb438a0a82704401e261b
 - kind: uri
   target: mcp
   value: catalog
@@ -391,7 +394,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:dcb5333477f4e04151b8e1cfe28a1c3685672fba1fa78ca9072b9dbbd202bdfc
 - kind: uri
   target: mcp
   value: adr
@@ -400,7 +403,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:4655cb687e1b480b14cf69b0be0373c9e292e507557b14df20c77fd4e32651bf
 - kind: uri
   target: mcp
   value: catalog
@@ -418,7 +421,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: null
+  content_hash: sha256:3c33fa4ae634afe29948d7b037625a7b8a2f638651b5f34da659203a4514880a
 mcp_servers:
 - adr
 - catalog
@@ -481,7 +484,7 @@ local_deployed_files:
 local_deployed_file_hashes:
   .agents/skills/doc-update/SKILL.md: sha256:3799d7b8ff782173d1a57d1ccb78c735170c80d057c893488fee0aa365c3cf8f
   .agents/skills/dogfood/SKILL.md: sha256:7e1a37f217a5c573256e8540459b30db3403eee42797bdefce1731e1168deadf
-  .agents/skills/release/SKILL.md: sha256:dabb5baf0d67f4285f2e6b57418e87c437360a12a03e8a95d8591a189a9133b2
+  .agents/skills/release/SKILL.md: sha256:9d1d5ebf890dfd1643caa7498191f764e691ebc77c6e7dbb6ee288103dc06378
   .claude/skills/doc-update/SKILL.md: sha256:3799d7b8ff782173d1a57d1ccb78c735170c80d057c893488fee0aa365c3cf8f
   .claude/skills/dogfood/SKILL.md: sha256:7e1a37f217a5c573256e8540459b30db3403eee42797bdefce1731e1168deadf
-  .claude/skills/release/SKILL.md: sha256:dabb5baf0d67f4285f2e6b57418e87c437360a12a03e8a95d8591a189a9133b2
+  .claude/skills/release/SKILL.md: sha256:9d1d5ebf890dfd1643caa7498191f764e691ebc77c6e7dbb6ee288103dc06378

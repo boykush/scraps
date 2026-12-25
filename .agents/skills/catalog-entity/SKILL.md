@@ -49,6 +49,8 @@ boykush の catalog は、repo をまたいで作用する関係（coding agent 
 
 **TechDocs は、その文書が扱う一番具体的な entity に付ける**（鍵なら `type: ssm-parameter` の Resource、MCP サーバーなら API）。repo 単位の Component に repo の文書をまとめて詰め込まない——catalog の絞り込み（kind・type・tag）は entity に効くので、文書が Component に固まると、絞り込みで欲しい文書に辿り着けなくなる。具体的な entity に付けておけば、絞り込みがそのまま文書の索引になる。Component の TechDocs に置くのは、その repo そのものについての文書だけ。
 
+**文書から他所を参照するときも、Backstage から追える形で書く**——edge か、参照先の entity に付いた TechDocs へのリンクで。持ち主を動かしたとき、旧い場所を指していた側は Backstage で引く（その entity への edge と TechDocs の検索）。そこから追えない参照は取り残され、追えるなら引くのはそこまででよい。TechDocs を細かく付けるのは、この引き方も entity の粒度で効かせるため。
+
 AI の作業が速くなるほど、人の理解が追いつかなくなる（認知負債）。TechDocs はそれを防ぐ、人の理解のための文書で、AI に向けた文書（skill・指示ファイル・コメント）とは分けて置く。書くのは次の 2 層だけ。
 
 1. **人が行うこと**——skill にできない操作。コンソールでの発行・承認・削除、ブラウザでのログイン、人が下す判断。画面の URL、入れる名前・権限・期限、値の見つけ方まで書き、AI への受け渡し（「AI が示すコマンドに貼る」）で終える。
