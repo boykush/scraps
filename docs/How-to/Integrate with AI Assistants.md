@@ -75,7 +75,7 @@ from what you understood:
 |---|---|
 | `/learn` | Explain a source on the pages you already have, check comprehension, and write only what passed |
 | `/recall` | Ask you to recall the pages confirmed long ago, and renew the confirmation of those you still hold |
-| `/digest` | Record an article or talk as one short linked page, without dialogue |
+| `/digest` | Record an article or talk as one short linked page, without dialogue unless the URL leads to a more primary source |
 
 ## MCP (for MCP-compatible clients)
 

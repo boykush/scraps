@@ -1,16 +1,16 @@
 ---
 name: digest
-description: Write one page about an article, blog post, news item, release note, or talk (slides) from its URL into this Scraps wiki, without dialogue - a short summary of what the source says, linked to the pages the wiki already has. Use this when the user hands over the URL of something they read or want to keep up with and asks to put it in the wiki, record it, or summarize and keep it; write it through without asking for confirmation. For anything the user wants to understand, or for a page whose subject is a term, tool, or product, use learn instead.
+description: Write one page about an article, blog post, news item, release note, or talk (slides) from its URL into this Scraps wiki, without dialogue - a short summary of what the source says, linked to the pages the wiki already has. Use this when the user hands over the URL of something they read or want to keep up with and asks to put it in the wiki, record it, or summarize and keep it; write it through without asking for confirmation, except to ask which source to use when the URL turns out to be about a more primary one. For anything the user wants to understand, or for a page whose subject is a term, tool, or product, use learn instead.
 argument-hint: "[url]"
 ---
 
 # Digest
 
-Take the URL of an article or talk and write one page about that source, start to finish, without dialogue.
+Take the URL of an article or talk and write one page about that source, start to finish, without dialogue. The one exception is the choice of source in step 1.
 
 Digest is for keeping up with incoming material. The page records what the source says and which of the wiki's pages the source itself refers to, so the user can take it in quickly. It does not claim the user understood it; that is `learn`'s job. The subject is therefore always the source itself (who said what, and where), never a term or a tool. A page named after a concept stands for something the user understood, and only `learn` writes those.
 
-Do not ask questions along the way. Where judgment could go either way, decide by the rules here and record the decision in the report. If the rules do not decide it, leave that part unwritten and report it. The user can read a diff and fix it, but an understanding that was silently added goes unnoticed.
+Apart from that choice, do not ask questions along the way. Where judgment could go either way, decide by the rules here and record the decision in the report. If the rules do not decide it, leave that part unwritten and report it. The user can read a diff and fix it, but an understanding that was silently added goes unnoticed.
 
 ## Scope
 
@@ -29,7 +29,13 @@ When the URL points at the official site of a tool or product, the subject is th
 
 ## 1. Read the source and the ground
 
-1. Fetch the source.
+1. Fetch the URL and settle which source the page is about, before any other work. The URL is often one step away from what the user wants to keep: a program page that only announces a talk, news coverage of an announcement, a translation, summary, or repost of someone's article.
+   - When the content originates at the URL, it is the source: go on without asking. An article that makes its own argument is its own source, however many others it cites.
+   - Otherwise look for the more primary source: for a talk, its slides or recording; for the rest, the original article, announcement, or paper. Follow the page's links first, then search the web by title and author, since a program page is rarely updated with the slides. Offer only what you confirmed is the same talk or work, not another one by the same person on the same theme.
+   - When you find one, do not switch on your own. Ask once whether to use it instead of the given URL, and wait for the answer before writing anything. For each candidate give its URL, what it is, and how much of it you can read (a recording without a transcript may yield only its title), and say which you recommend.
+   - When you find none, go on with the given URL, and say in the report where you looked.
+
+   The source chosen here is the one the rest of these steps read, title the page after, and put in `resource`.
 2. Check how much you got. Slide hosts such as Speaker Deck often yield only the title and abstract. Write from what you could read, note in the report what you could not, and do not fill the gap by guessing.
 3. Identify the central terms and claims. Only what the source names can become a link.
 4. Search for related pages with varied wording using `scraps search "<query>" --json`.
@@ -80,4 +86,4 @@ Place the page without a context folder by default, and add one only when step 1
 3. Run `scraps get "<key>" --json description,verified` and confirm the description is the sentence you wrote and the tier is `machine-confirmed`. A value of the wrong shape is dropped without a warning, so only this shows it was read.
 4. Run `scraps lint --rule broken-link`.
 5. Read the diff and confirm nothing changed except the one new file.
-6. Report separately: the page created with its tags and links, the decisions you made by rule, what could not be fetched from the source, the reason for a context folder if one was used, and warnings unrelated to this change.
+6. Report separately: the page created with its tags and links, the source used when it is not the given URL, the decisions you made by rule, what could not be fetched from the source, the reason for a context folder if one was used, and warnings unrelated to this change.
