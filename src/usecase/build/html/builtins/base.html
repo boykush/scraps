@@ -51,8 +51,8 @@
                     <input
                         type="search"
                         id="search-input"
-                        onkeyup="doSearch()"
-                        placeholder="Search by title..."
+                        oninput="doSearch()"
+                        placeholder="Search..."
                         autocomplete="off"
                         />
                     <ul id="search-results"></ul>
@@ -127,13 +127,30 @@
             fetch('{{ base_url }}search_index.json')
                 .then(response => response.json())
                 .then(data => {
-                    const fuseOptions = {
-                        minMatchCharLength: 3,
-                        keys: ["title"]
-                    };
-                    const fuse = new Fuse(data, fuseOptions);
+                    // The fields and weights of `scraps search`. A template of
+                    // the user's own may emit only some of the fields. Each list
+                    // is searched as one text: Fuse adds up every match, so many
+                    // headings would otherwise outrank a title.
+                    const list = (name, weight) => ({
+                        name, weight, getFn: scrap => [scrap[name] ?? []].flat().join("\n"),
+                    });
+                    const fuse = new Fuse(data, {
+                        threshold: 0.2, // one letter off per five
+                        ignoreLocation: true,
+                        ignoreFieldNorm: true, // the weights rank, not the length
+                        keys: [
+                            { name: "title", weight: 4 },
+                            { name: "key", weight: 4 },
+                            list("tags", 3),
+                            list("aliases", 3),
+                            list("headings", 2),
+                            { name: "description", weight: 1 },
+                        ],
+                    });
                     window.search = function (query, numResults) {
-                        return fuse.search(query).slice(0, numResults).map(result => [result.item.title, result.item.url]);
+                        // Every word has to match, in any field and any order.
+                        const words = query.split(/\s+/).filter(Boolean);
+                        return fuse.search({ $and: words }).slice(0, numResults).map(result => [result.item.title, result.item.url]);
                     };
                 })
         </script>

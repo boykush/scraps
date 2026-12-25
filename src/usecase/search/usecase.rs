@@ -1,8 +1,8 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use crate::error::ScrapsResult;
+use crate::service::search::aliases::inbound_aliases;
 use crate::usecase::scrap::scrap_ref::ScrapRef;
-use scraps_libs::model::key::ScrapKey;
 use scraps_libs::model::lifecycle::Status;
 use scraps_libs::model::scrap::Scrap;
 
@@ -77,18 +77,6 @@ impl SearchUsecase {
 
         Ok(results)
     }
-}
-
-/// The names scraps link to each other by: per target, the distinct display
-/// texts of the links to it.
-fn inbound_aliases(scraps: &[Scrap]) -> HashMap<ScrapKey, HashSet<String>> {
-    let mut aliases: HashMap<ScrapKey, HashSet<String>> = HashMap::new();
-    for occurrence in scraps.iter().flat_map(Scrap::link_occurrences) {
-        if let (Some(target), Some(alias)) = (occurrence.target, occurrence.alias) {
-            aliases.entry(target).or_default().insert(alias);
-        }
-    }
-    aliases
 }
 
 #[cfg(test)]

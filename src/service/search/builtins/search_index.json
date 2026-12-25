@@ -1,9 +1,12 @@
 [
-  {% for scrap in scraps %}
-    {
-      "title": {{ scrap.link_title | json_encode() }},
-      "url": {{ (base_url ~ scrap.url_path) | json_encode() }}
-    }
-    {% if not loop.last %},{% endif %}
-  {% endfor %}
+{%- for scrap in scraps %}
+  {
+    {%- if scrap.key != scrap.link_title %}"key": {{ scrap.key | json_encode() }}, {% endif -%}
+    {%- if scrap.tags %}"tags": {{ scrap.tags | json_encode() }}, {% endif -%}
+    {%- if scrap.aliases %}"aliases": {{ scrap.aliases | json_encode() }}, {% endif -%}
+    {%- if scrap.headings %}"headings": {{ scrap.headings | json_encode() }}, {% endif -%}
+    {%- if scrap.description %}"description": {{ scrap.description | json_encode() }}, {% endif -%}
+    "title": {{ scrap.link_title | json_encode() }}, "url": {{ (base_url ~ scrap.url_path) | json_encode() }}}
+  {%- if not loop.last %},{% endif %}
+{%- endfor %}
 ]
