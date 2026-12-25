@@ -33,8 +33,9 @@ its `ctx`; pass the `key` back to read or traverse that scrap. The older
 
 `scraps get --json` defaults to `key`, `title`, `ctx`, and `body`. It can project
 specific fields (`key`, `title`, `ctx`, `body`, `headings`, `code_blocks`, `images`, `type`,
-`description`, `verified`, `sources`, `resource`, `status`, `superseded_by`) so an
-agent can avoid loading full bodies when it only needs structure or examples.
+`description`, `generated`, `verified`, `sources`, `resource`, `status`,
+`superseded_by`) so an agent can avoid loading full bodies when it only needs
+structure or examples.
 `scraps links --json` returns outbound `link`, `embed` and `source` references
 with optional heading targets; `backlinks` stays a scrap-level inbound lookup
 and says by which kinds each scrap links in.

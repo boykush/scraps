@@ -38,7 +38,8 @@ scrap link when its destination has no URL scheme and its path ends in
   `.md`.
 - A `#fragment` is a heading reference, as in `[[key#Heading]]`.
 - The link text plays the role of the alias in `[[key|alias]]`, so it is
-  shown as written and never replaced by the scrap's title.
+  shown as written and never replaced by the scrap's title, and search finds
+  the target scrap by it ([[Reference/Wiki-link/Alias]]).
 
 ## What a scrap link does
 
