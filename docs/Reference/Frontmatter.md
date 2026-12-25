@@ -327,8 +327,8 @@ A block Scraps reads is metadata, not content:
   `description`, `generated`, `verified`, `status`, `superseded_by`,
   `resource` and `sources` are shown, where the keys say so above.
 - Nothing in it is read as structure: no heading, code block, image, task,
-  `[[ ]]` reference or Markdown link comes out of the YAML, and
-  `scraps search` does not match its text, the `title` apart.
+  `[[ ]]` reference or Markdown link comes out of the YAML. Of its text,
+  `scraps search` matches only the `title`, `description` and `tags`.
 - The `body` of `scraps get`, with or without `--json`, and of the MCP
   `get_scrap` tool is the content without the block: it starts at the first
   content line, and the blank lines after the block go with it.
