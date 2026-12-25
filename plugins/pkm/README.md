@@ -58,7 +58,7 @@ Check again that the user still recalls a page they confirmed. Where `/verify` a
 
 ### `/digest [url]`
 
-Record an article or talk as one short page about that source, linked to existing pages, without dialogue. The one thing it asks is which source to use, when the URL is only about a more primary one, such as a program page for a talk whose slides are public. The page gets a one-sentence frontmatter `description`, which `scraps search` matches and the static site shows as its summary. It never changes existing pages and never claims the user understood the source.
+Record an article or talk as one short page about that source, linked to existing pages, without dialogue. The one thing it asks is which source to use, when the URL is only about a more primary one, such as a program page for a talk whose slides are public. The page gets a short one-sentence frontmatter `description`, which `scraps search` matches and the static site shows as its summary. It never changes existing pages and never claims the user understood the source.
 
 Project instructions (`CLAUDE.md` / `AGENTS.md`) can add local conventions on top, such as a category link or a context folder for source pages.
 

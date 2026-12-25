@@ -57,7 +57,7 @@ The page has this form:
 
 ```
 ---
-description: <What the source says, in one sentence>
+description: <What the source says, in one short sentence>
 resource: <URL>
 verified:
   - by: <you, as an agent>
@@ -71,7 +71,7 @@ verified:
 - <A bullet that links an existing page the source mentions. Zero to three.>
 ```
 
-The `description` is what `scraps search` matches besides the key, tags, headings and link aliases, since it does not read the rest of the body. Write one plain sentence, in the language of the page, that tells a reader whether to open it. Prefer the source's own terms that the title lacks, so the page is found by them. It holds nothing the source does not say, and no `[[links]]`. Quote the value when it contains `: ` or ` #`, which YAML would otherwise misread.
+The `description` is what `scraps search` matches besides the key, tags, headings and link aliases, since it does not read the rest of the body. Write one short, plain sentence, in the language of the page, that tells a reader whether to open it: the main point only, in about 15 words of English or 60 characters of Japanese. Of the source's own terms that the title lacks, work in only the one or two a reader would actually search by; it is a summary, not a list of keywords, and the details belong in the gist and bullets. It holds nothing the source does not say, and no `[[links]]`. Quote the value when it contains `: ` or ` #`, which YAML would otherwise misread.
 
 The `verified` entry says you checked the summary against the source, and nothing about the user: `by` is you as an agent, written `<producer>/<version>` (for example `claude-code/<model id>`), never a `human:` actor, and `at` is the current time (`date -u +%Y-%m-%dT%H:%M:%SZ`). It leaves the page `machine-confirmed`, which is what tells a digested page from one the user understood, and it is the date `verify` counts from when the source is revised later.
 
