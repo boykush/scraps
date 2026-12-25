@@ -75,6 +75,58 @@ test('search scraps', async ({ page }) => {
   await expect(page.locator('[id="search-results"]')).toContainText('What is Scraps?');
 });
 
+// Searches an index of the test's own, so ranking does not hang on the docs' wording.
+async function searchIn(page: Page, index: object[], query: string): Promise<string[]> {
+  await page.route('**/search_index.json', (route) =>
+    route.fulfill({ json: index.map((scrap) => ({ url: '/', ...scrap })) }),
+  );
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof (window as any).search === 'function');
+  await page.locator('#search-input').pressSequentially(query);
+  return page.locator('#search-results li').allTextContents();
+}
+
+test('search matches the fields of the CLI search, in the order of their weights', async ({ page }) => {
+  const index = [
+    { title: 'by description', description: 'Notes on sourdough' },
+    { title: 'by headings', headings: ['Sourdough starter', 'Feeding sourdough', 'Baking sourdough'] },
+    { title: 'by alias', aliases: ['levain', 'Sourdough bread'] },
+    { title: 'Sourdough basics' },
+    { title: 'unrelated', description: 'Notes on rye', headings: ['Shaping'], tags: ['Baking'] },
+  ];
+  expect(await searchIn(page, index, 'sourdough')).toEqual([
+    'Sourdough basics',
+    'by alias',
+    'by headings',
+    'by description',
+  ]);
+});
+
+test('search matches a tag and a key that differs from the title', async ({ page }) => {
+  const index = [
+    { title: 'tables/Customer Orders', key: 'tables/purchases' },
+    { title: 'Receipts', tags: ['Purchases'] },
+    { title: 'Suppliers' },
+  ];
+  expect((await searchIn(page, index, 'purchases')).sort()).toEqual(['Receipts', 'tables/Customer Orders']);
+});
+
+for (const [query, expected] of [
+  ['発酵', ['パンの発酵']], // two letters
+  ['db', ['Choosing a DB for a bakery']], // at the end of a word, in any case
+  ['bakery choosing', ['Choosing a DB for a bakery']], // words in any order
+  ['choosing a db', ['Choosing a DB for a bakery']], // with a one-letter word
+  ['choosing oven', []], // every word has to match
+  ['sourdugh', ['Sourdough']], // a dropped letter
+  ['sour cream', []], // no loose match
+] as const) {
+  test(`search for "${query}" in an index of titles alone`, async ({ page }) => {
+    const index = ['パンの発酵', 'Choosing a DB for a bakery', 'Sourdough', 'Oven temperature'];
+    const results = await searchIn(page, index.map((title) => ({ title })), query);
+    expect(results).toEqual(expected);
+  });
+}
+
 test('scripts, styles and fonts all come from the site', async ({ page }) => {
   // Other kinds are the wiki's own content: the docs' favicon is a remote image.
   const kinds = ['script', 'stylesheet', 'font'];

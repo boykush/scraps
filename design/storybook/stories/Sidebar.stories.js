@@ -22,7 +22,7 @@ const sidebar = ({ activeView, current = 'all', narrowed = false, results = [] }
       ${activeView === 'about' ? '<span class="about active">about</span>' : '<a class="about" href="#">about</a>'}
     </div>
     <div class="search">
-      <input type="search" id="search-input" placeholder="Search by title..." autocomplete="off" />
+      <input type="search" id="search-input" placeholder="Search..." autocomplete="off" />
       ${
         results.length
           ? `<ul id="search-results">${results

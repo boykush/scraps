@@ -111,4 +111,47 @@ mod tests {
         );
         assert_eq!(entries[2]["title"], "quote\"in title");
     }
+
+    #[rstest]
+    fn it_run_builtin_emits_only_the_fields_a_scrap_has(
+        #[from(temp_scrap_project)] project: TempScrapProject,
+    ) {
+        let base_url = BaseUrl::new(Url::parse("http://localhost:1112/").unwrap()).unwrap();
+        let scraps = vec![
+            Scrap::new(
+                "orders",
+                &Some("tables".into()),
+                "---\ntitle: Customer Orders\ndescription: One \"row\" per order.\n---\n\n#[[Sales]]\n\n## Columns\n",
+            ),
+            Scrap::new("glossary", &None, "[[tables/orders|purchases]]"),
+        ];
+
+        let render = SearchIndexRender::new(
+            &project.static_dir,
+            &RenderOutput::Dir(project.output_dir.clone()),
+        )
+        .unwrap();
+        render.run(&base_url, &scraps).unwrap();
+
+        let result = fs::read_to_string(project.output_path("search_index.json")).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&result).unwrap();
+        assert_eq!(
+            parsed,
+            serde_json::json!([
+                {
+                    "title": "tables/Customer Orders",
+                    "url": "http://localhost:1112/scraps/tables/orders.html",
+                    "key": "tables/orders",
+                    "tags": ["Sales"],
+                    "aliases": ["purchases"],
+                    "headings": ["Columns"],
+                    "description": "One \"row\" per order."
+                },
+                {
+                    "title": "glossary",
+                    "url": "http://localhost:1112/scraps/glossary.html"
+                }
+            ])
+        );
+    }
 }
