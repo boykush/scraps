@@ -8,4 +8,4 @@ cargo build --quiet
 # Extra arguments sit before --allow-tools because that flag reads everything after it.
 PATH="$PWD/target/debug:$PATH" claude plugin eval plugins/pkm "$@" \
   --scaffold \
-  --allow-tools Bash Write Edit "WebFetch(domain:www.anthropic.com)"
+  --allow-tools Bash Write Edit WebSearch "WebFetch(domain:www.anthropic.com)" "WebFetch(domain:2026.dddeurope.com)"
