@@ -14,15 +14,15 @@ importers:
     devDependencies:
       style-dictionary:
         specifier: ^5.0.0
-        version: 5.8.0
+        version: 5.8.1
 
 packages:
 
   '@bundled-es-modules/deepmerge@4.3.2':
     resolution: {integrity: sha512-q8doe7ndrY2IolUOFIn0A0++JBX38pMhN7kFhTF4cnjIcILf6X6H2yWczInyv8ZFdR0lrE8088X8XS5efxXz8A==}
 
-  '@bundled-es-modules/glob@13.0.6':
-    resolution: {integrity: sha512-x9nR2e1pt8LF0yLPC6yz/aUoiN7qJJwZ1znLxIXCxGyH+8BI+yO/sklBdn1+QbUyWXQBM+CjfZz3IhqtgIoDVg==}
+  '@bundled-es-modules/glob@15.0.5':
+    resolution: {integrity: sha512-AxyBQCFfW0evdLK9XI33UhE7UpLQ3PpeEUov5lclL76CMknHnPmS5e+BTMC7iD2J9aNztySZuoiPNBpC0mlvjA==}
 
   '@bundled-es-modules/memfs@4.17.0':
     resolution: {integrity: sha512-ykdrkEmQr9BV804yd37ikXfNnvxrwYfY9Z2/EtMHFEFadEjsQXJ1zL9bVZrKNLDtm91UdUOEHso6Aweg93K6xQ==}
@@ -396,9 +396,6 @@ packages:
     resolution: {integrity: sha512-5LK5BZ2XDHMvcUJaf0CQ5HL3aVgKbpklvByC7qLSxYkfE8COEEbJg5xCHWCTqzqi0Gs4Jn5Mv5v3R38W6edscA==}
     engines: {node: '>=0.6'}
 
-  safe-buffer@5.2.1:
-    resolution: {integrity: sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==}
-
   safe-regex-test@1.1.0:
     resolution: {integrity: sha512-x/+Cz4YrimQxQccJf5mKEbIa1NzeCRNI5Ecl/ekmlYaampdNLPalVyIcCZNNH3MvmqBugV5TMYZXv0ljslUlaw==}
     engines: {node: '>= 0.4'}
@@ -426,11 +423,8 @@ packages:
   stream@0.0.3:
     resolution: {integrity: sha512-aMsbn7VKrl4A2T7QAQQbzgN7NVc70vgF5INQrBXqn4dCXN1zy3L9HGgLO5s7PExmdrzTJ8uR/27aviW8or8/+A==}
 
-  string_decoder@1.3.0:
-    resolution: {integrity: sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==}
-
-  style-dictionary@5.8.0:
-    resolution: {integrity: sha512-RqOa3FF+9Dol5kP8KKtr5oqVijz1TPbs53+lBj9aMJy/JVPwl1pRj/4IzdnvDWXZaePYaO8Z5zgBTvcjeGh6cA==}
+  style-dictionary@5.8.1:
+    resolution: {integrity: sha512-hCmO5beVb6d9Oy728dijB4w640b3vVkzHrIezm6yJzzjIMoEHqZ6HdEwTEHb5LhyeyHtoU9Q+JsNBK7+XPEKPg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -472,14 +466,10 @@ snapshots:
     dependencies:
       deepmerge: 4.3.1
 
-  '@bundled-es-modules/glob@13.0.6':
+  '@bundled-es-modules/glob@15.0.5':
     dependencies:
-      buffer: 6.0.3
-      events: 3.3.0
       glob: 14.0.9
       path: 0.12.7
-      stream: 0.0.3
-      string_decoder: 1.3.0
       url: 0.11.4
 
   '@bundled-es-modules/memfs@4.17.0':
@@ -872,8 +862,6 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  safe-buffer@5.2.1: {}
-
   safe-regex-test@1.1.0:
     dependencies:
       call-bound: 1.0.4
@@ -921,14 +909,10 @@ snapshots:
     dependencies:
       component-emitter: 2.0.0
 
-  string_decoder@1.3.0:
-    dependencies:
-      safe-buffer: 5.2.1
-
-  style-dictionary@5.8.0:
+  style-dictionary@5.8.1:
     dependencies:
       '@bundled-es-modules/deepmerge': 4.3.2
-      '@bundled-es-modules/glob': 13.0.6
+      '@bundled-es-modules/glob': 15.0.5
       '@bundled-es-modules/memfs': 4.17.0
       '@zip.js/zip.js': 2.8.61
       chalk: 5.6.2
