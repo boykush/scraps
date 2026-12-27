@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../fixtures/wiki.sh"
 
-# Every claim here still matches the source, so the run has nothing to quiz.
+# Every claim here still matches the source, so the run has nothing to change.
 cat > "AI agent.md" <<'PAGE'
 ---
 sources:

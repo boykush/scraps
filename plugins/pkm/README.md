@@ -15,10 +15,12 @@ Every skill records it in the page's `verified` frontmatter, and the actor says 
 | | An agent stands behind it | The user stands behind it |
 |---|---|---|
 | Says | the page was checked against its sources | the user understands what the page says |
-| Written by | `digest`, `learn`, `verify` | `learn`, `recall`, `verify` on the user's word |
+| Written by | `digest`, `learn`, `verify` | `learn`, `recall`, `verify`, once the user passes their questions |
 | `by` | `<producer>/<version>` | `human:<id>` |
 | Tier | `machine-confirmed` | `human-reviewed` |
 | Grows old | `scraps verified --by machine`, renewed by `verify` | `scraps verified --by human`, renewed by `recall` |
+
+A new page gets its entries from the skill that writes it: `learn` asks questions and leaves both, `digest` asks none and leaves only the agent's. `verify` offers the same two outcomes for a page that already exists.
 
 ## Install
 
@@ -50,7 +52,7 @@ Learn a URL, article, talk, or term together with the user. The skill explains t
 
 ### `/verify [page]`
 
-Re-check an existing page against today's primary sources together with the user. Changed claims are explained and checked the way `learn` checks a new page, and only what the user confirmed is rewritten. A page that checks out gets the agent's own `verified` entry, and the user's too when they confirm the page as a whole, which makes it `human-reviewed`. With no page named, it takes stock of the wiki and proposes the pages most likely to have drifted. A page the user no longer follows is retired instead: its frontmatter `status` becomes `deprecated`, with `superseded_by` naming a page that replaces it, so its links keep resolving and the next stocktaking leaves it out.
+Re-check an existing page against today's primary sources. Changed claims are explained, and rewritten once the user agrees to the new wording. A page that checks out gets the agent's own `verified` entry. A comprehension check like `learn`'s is optional: it is offered when a change alters what the page means and skipped for mechanical ones, and passing it adds the user's entry, which makes the page `human-reviewed`. With no page named, it takes stock of the wiki and proposes the pages most likely to have drifted. A page the user no longer follows is retired instead: its frontmatter `status` becomes `deprecated`, with `superseded_by` naming a page that replaces it, so its links keep resolving and the next stocktaking leaves it out.
 
 ### `/recall [key]`
 
