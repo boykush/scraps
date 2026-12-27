@@ -20,6 +20,8 @@ Every skill records it in the page's `verified` frontmatter, and the actor says 
 | Tier | `machine-confirmed` | `human-reviewed` |
 | Grows old | `scraps verified --by machine`, renewed by `verify` | `scraps verified --by human`, renewed by `recall` |
 
+A new page gets its entries from the skill that writes it: `learn` asks questions and leaves both, `digest` asks none and leaves only the agent's. `verify` offers the same two outcomes for a page that already exists.
+
 ## Install
 
 ### Step 1: Add the marketplace
