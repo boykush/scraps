@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 
+use super::timestamp::frontmatter_timestamp;
+
 const FRONTMATTER_GENERATED_KEY: &str = "generated";
 
 /// How a scrap's current content was produced, as the Open Knowledge
@@ -13,8 +15,8 @@ pub struct Generated {
 }
 
 /// The frontmatter `generated`, when it is a mapping with a non-empty `by`.
-/// OKF requires only `by`, so an `at` that is not a datetime with an
-/// explicit offset is dropped and the rest kept.
+/// OKF requires only `by`, so an `at` that is not a readable timestamp is
+/// dropped and the rest kept.
 pub fn frontmatter_generated(frontmatter: Option<&Value>) -> Option<Generated> {
     let entry = frontmatter?.get(FRONTMATTER_GENERATED_KEY)?;
     let by = entry
@@ -22,14 +24,9 @@ pub fn frontmatter_generated(frontmatter: Option<&Value>) -> Option<Generated> {
         .as_str()
         .map(str::trim)
         .filter(|by| !by.is_empty())?;
-    let at = entry
-        .get("at")
-        .and_then(Value::as_str)
-        .and_then(|at| DateTime::parse_from_rfc3339(at.trim()).ok())
-        .map(|at| at.with_timezone(&Utc));
     Some(Generated {
         by: by.to_string(),
-        at,
+        at: frontmatter_timestamp(entry.get("at")),
     })
 }
 
@@ -62,7 +59,6 @@ mod tests {
 
     #[rstest]
     #[case::no_at(json!({"by": "human:alice"}))]
-    #[case::date_only(json!({"by": "human:alice", "at": "2026-06-20"}))]
     #[case::no_offset(json!({"by": "human:alice", "at": "2026-06-20T22:53:05"}))]
     #[case::non_string_at(json!({"by": "human:alice", "at": 20260620}))]
     fn it_keeps_by_without_a_readable_at(#[case] generated: Value) {

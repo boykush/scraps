@@ -97,7 +97,8 @@ impl From<&Generated> for GeneratedJson {
 }
 
 /// A scrap's confirmations, read as an OKF consumer reads `verified`: the
-/// trust tier derived from them, and the readable entries newest first.
+/// trust tier derived from the current ones, and the readable entries newest
+/// first.
 #[derive(Debug, Serialize)]
 pub struct VerifiedJson {
     pub tier: String,
@@ -108,6 +109,8 @@ pub struct VerifiedJson {
 pub struct VerificationJson {
     pub by: String,
     pub at: String,
+    /// False for an entry older than the last change to the content.
+    pub current: bool,
 }
 
 impl VerifiedJson {
@@ -119,6 +122,7 @@ impl VerifiedJson {
                 .map(|v| VerificationJson {
                     by: v.by.clone(),
                     at: v.at.to_rfc3339_opts(SecondsFormat::AutoSi, true),
+                    current: v.current,
                 })
                 .collect(),
         }

@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use crate::markdown::query::{is_scrap_dest, resolve_scrap_dest};
 
-use super::{context::Ctx, key::ScrapKey};
+use super::{context::Ctx, key::ScrapKey, timestamp::frontmatter_timestamp};
 
 const FRONTMATTER_SOURCES_KEY: &str = "sources";
 
@@ -67,11 +67,7 @@ fn source(entry: &Value) -> Option<Source> {
         id: non_empty_string(entry, "id"),
         title: non_empty_string(entry, "title"),
         author: non_empty_string(entry, "author"),
-        last_modified: entry
-            .get("last_modified")
-            .and_then(Value::as_str)
-            .and_then(|at| DateTime::parse_from_rfc3339(at.trim()).ok())
-            .map(|at| at.with_timezone(&Utc)),
+        last_modified: frontmatter_timestamp(entry.get("last_modified")),
     })
 }
 
@@ -159,7 +155,7 @@ mod tests {
     }
 
     #[rstest]
-    #[case::date_only(json!({"resource": "r", "last_modified": "2026-05-30", "title": 1}))]
+    #[case::not_a_date(json!({"resource": "r", "last_modified": "May 2026", "title": 1}))]
     #[case::no_offset(json!({"resource": "r", "last_modified": "2026-05-30T00:00:00", "id": ""}))]
     fn it_drops_an_optional_key_of_the_wrong_shape(#[case] entry: Value) {
         let fm = json!({"sources": [entry]});

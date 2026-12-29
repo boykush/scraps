@@ -498,7 +498,7 @@ mod tests {
 
         assert_eq!(
             output.trim(),
-            r#"{"verified":{"tier":"human-reviewed","entries":[{"by":"human:alice","at":"2026-10-17T00:00:00Z"},{"by":"process:ci","at":"2026-10-16T00:00:00Z"}]}}"#
+            r#"{"verified":{"tier":"human-reviewed","entries":[{"by":"human:alice","at":"2026-10-17T00:00:00Z","current":true},{"by":"process:ci","at":"2026-10-16T00:00:00Z","current":true}]}}"#
         );
     }
 

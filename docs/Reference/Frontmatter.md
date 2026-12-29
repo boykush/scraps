@@ -102,13 +102,15 @@ A mapping with `by`, who or what wrote the current content, and an optional
 generated: { by: reference_agent/gemini-2.5-pro, at: 2026-06-20T22:53:05Z }
 ```
 
-`by` is an actor, written as for `verified` below. `at` is an RFC 3339
-datetime with an explicit offset; one of any other shape is dropped and `by`
-kept.
+`by` is an actor, written as for `verified` below. `at` is a timestamp in
+one of two forms: an RFC 3339 datetime with an explicit offset, or a date
+alone, `2026-06-20`, read as the start of that day in UTC. One of any other
+shape is dropped and `by` kept.
 
 `generated` says who wrote the content and `verified` who confirmed it: a
-scrap written by an agent and reviewed by a person carries both. Neither
-changes the other, and `generated` does not change the trust tier.
+scrap written by an agent and reviewed by a person carries both. A
+confirmation older than `at` was given to a text that has changed since, so
+it no longer counts towards the trust tier; see `verified` below.
 
 `at` is the scrap's generated date. A scrap without one takes the time of
 the last commit to its file instead, so git fills in what the frontmatter
@@ -137,19 +139,28 @@ verified:
 
 `by` is an actor as the Open Knowledge Format writes one: `human:<id>` for a
 person, `process:<id>` for an automated process, `<producer>/<version>` for an
-agent. `at` is an RFC 3339 datetime with an explicit offset.
+agent. `at` is a timestamp in either form `generated` takes. Write the
+datetime: a date alone is the start of its day, so it is older than a change
+made later that day.
 
-From the readable entries Scraps derives the scrap's trust tier, lowest
-first:
+An entry is current when its `at` is the same as or later than the `at` of
+`generated`, or when `generated` gives no readable `at`. The time of the last
+commit is not used here, since a commit need not change what the scrap says.
+From the current entries Scraps derives the scrap's trust tier, lowest first:
 
 | Tier | When |
 |---|---|
-| `unverified` | No readable entry |
-| `machine-confirmed` | Entries, none by a `human:` actor |
-| `human-reviewed` | At least one entry by a `human:` actor |
+| `unverified` | No current entry |
+| `machine-confirmed` | Current entries, none by a `human:` actor |
+| `human-reviewed` | At least one current entry by a `human:` actor |
+
+So when an agent rewrites a scrap a person reviewed and updates `generated`,
+the scrap stops being `human-reviewed` until a person confirms it again. The
+older entry stays in the file as history.
 
 `scraps get --json verified` returns `{ tier, entries }`, with `entries` the
-readable confirmations newest first and each `at` in UTC. A scrap without
+readable confirmations newest first, each `{ by, at, current }` with `at` in
+UTC. A scrap without
 the key is `unverified` with no entries. The tier is advisory: nothing in
 Scraps is withheld or reordered by it.
 
@@ -160,7 +171,8 @@ or only a machine's, and `--older-than <days>` keeps those past an age. See
 
 On the static site a scrap with a readable entry names, under the title,
 `verified by <by> (<tier>)`: the newest `human:` actor when the tier is
-`human-reviewed`, the newest actor otherwise. Dates are not shown.
+`human-reviewed`, the newest actor otherwise. When no entry is current it
+reads `verified by <by> (before the last change)`. Dates are not shown.
 
 ### `resource`
 
@@ -206,7 +218,7 @@ sources:
 | `id` | A stable key the body can cite the source by |
 | `title` | A label for readers |
 | `author` | Who wrote the source, as an actor like `by` of `verified` |
-| `last_modified` | When the source last changed, an RFC 3339 datetime with an explicit offset |
+| `last_modified` | When the source last changed, a timestamp like `at` of `generated` |
 
 `resource` may be a URL, a path, or a description of something no one can
 follow, and OKF marks none of them, so Scraps keeps it as written. When it is
@@ -301,7 +313,7 @@ naming no scrap.
   list, a `tags` entry that is not a string, a `title`, `type` or
   `description` that is not a non-empty string, a `generated` that is not a
   mapping with a non-empty `by`, a `verified` entry without
-  a non-empty `by` or whose `at` is not a datetime with an offset, a
+  a non-empty `by` or whose `at` is not a readable timestamp, a
   `sources` entry without a non-empty `resource`, a `status` that is not a
   non-empty string (read as `stable`), a `superseded_by` that is not a
   non-empty string. Within a readable
@@ -339,11 +351,11 @@ A block Scraps reads is metadata, not content:
 ## Open Knowledge Format
 
 `title`, `tags`, `type`, `description`, `resource`, `generated`, `verified`, `sources`, `status` and `superseded_by` are keys the
-[Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md)
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 (OKF) defines, so files written for OKF bring their titles, tags, types,
 descriptions, resources, authors, confirmations, sources and lifecycles with them. Scraps reads `verified` as an OKF
-consumer does, deriving the trust tier from it alone, and `status` as one,
-showing a value outside OKF's list as written. OKF's concept ID, the file path without `.md`, is
+consumer does, deriving the trust tier from the current entries alone, and
+`status` as one, showing a value outside OKF's list as written. OKF's concept ID, the file path without `.md`, is
 the scrap's key.
 The reverse is not asked for: OKF requires `type` on every document, Scraps
 on none.

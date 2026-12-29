@@ -34,6 +34,8 @@ pub struct VerifiedResult {
     pub by: String,
     pub at: DateTime<Utc>,
     pub age_days: i64,
+    /// Whether it is about the content as it stands, not one changed since.
+    pub current: bool,
 }
 
 pub struct VerifiedUsecase;
@@ -72,6 +74,7 @@ impl VerifiedUsecase {
                     by: newest.by,
                     at: newest.at,
                     age_days: (now_ts - ts) / SECONDS_PER_DAY,
+                    current: newest.current,
                 })
             })
             .collect();
@@ -223,5 +226,30 @@ mod tests {
             .unwrap();
 
         assert_eq!(keys(&results), vec!["note"]);
+    }
+
+    #[test]
+    fn marks_a_confirmation_older_than_the_last_change() {
+        let changed = |stem: &str, at: &str| {
+            Scrap::new(
+                stem,
+                &None,
+                &format!(
+                    "---\ngenerated: {{ by: agent/1, at: {at} }}\nverified: {{ by: 'human:alice', at: 2026-04-28T00:00:00Z }}\n---\nbody"
+                ),
+            )
+        };
+        let scraps = vec![
+            changed("changed_after", "2026-05-01T00:00:00Z"),
+            changed("changed_before", "2026-04-01T00:00:00Z"),
+        ];
+
+        let results = VerifiedUsecase::new()
+            .execute(&scraps, ConfirmerFilter::Human, None, NOW)
+            .unwrap();
+
+        assert_eq!(keys(&results), vec!["changed_after", "changed_before"]);
+        assert!(!results[0].current);
+        assert!(results[1].current);
     }
 }
