@@ -3,4 +3,4 @@
 # build tooling is held on the fixed lines until that bundle moves on.
 overrides:
   glob: ^14.0.6
-  minimatch: ^11.0.8
+  minimatch: ^11.0.25
