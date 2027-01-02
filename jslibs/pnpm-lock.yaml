@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@highlightjs/cdn-assets':
-        specifier: 11.12.0
-        version: 11.12.0
+        specifier: 11.13.0
+        version: 11.13.0
       fuse.js:
         specifier: 7.5.0
         version: 7.5.0
@@ -41,9 +41,9 @@ packages:
   '@chevrotain/utils@13.2.0':
     resolution: {integrity: sha512-SzKYY68rseOrb9KILVzPsl6SjkQtdWw01SRGB5aCVI5kFcHltQsOYV3JB0Ffst72DgkvHCyDQ0NLwxtmCCf97Q==}
 
-  '@highlightjs/cdn-assets@11.12.0':
-    resolution: {integrity: sha512-KvOKXODaiFmId9xaq3xc5xCL66wVLUuOngDbO9B/kewbFTqdGbn2nJxNhN3H5R1cgDTVj6R8vH0zgiNDEGjpDw==}
-    engines: {node: '>=12.0.0'}
+  '@highlightjs/cdn-assets@11.13.0':
+    resolution: {integrity: sha512-MLjGCvvXhQmBPuCFA0UWl7FGwL8mAsHASG6XJ2PdEq2ZGy/bVwEZRejnUIWzvfbtxUFR0ULNYU0jaw6pHjYJPg==}
+    engines: {node: '>=20.0.0'}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -451,7 +451,7 @@ snapshots:
 
   '@chevrotain/utils@13.2.0': {}
 
-  '@highlightjs/cdn-assets@11.12.0': {}
+  '@highlightjs/cdn-assets@11.13.0': {}
 
   '@iconify/types@2.0.0': {}
 
