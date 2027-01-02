@@ -161,7 +161,9 @@ and `description` are the scrap's frontmatter type and description, each
 `generated` is `{ by, at? }`: who wrote the content and when, `null` when
 the scrap has none.
 `verified` is `{ tier, entries }`: the trust tier (`unverified`,
-`machine-confirmed` or `human-reviewed`) and the confirmations newest first.
+`machine-confirmed` or `human-reviewed`) and the confirmations newest first,
+each `{ by, at, current }`. `current` is `false` for a confirmation older than
+the last change to the content, which does not count towards the tier.
 `sources` is the list of `{ resource, id?, title?, author?, last_modified? }`
 the scrap derives from, in the order written. `resource` is the URI of what
 the scrap is about, `null` when it has none. `status` is the scrap's

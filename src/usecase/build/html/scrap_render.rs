@@ -461,8 +461,19 @@ mod tests {
             &None,
             "---\ngenerated: { by: agent/v1 }\n---\n\nbody\n",
         );
+        let rewritten = &Scrap::new(
+            "rewritten",
+            &None,
+            "---\ngenerated: { by: agent/v1, at: 2026-10-18T00:00:00Z }\n\
+             verified: { by: human:alice, at: 2026-10-17T00:00:00Z }\n---\n\nbody\n",
+        );
         let plain = &Scrap::new("plain", &None, "body");
-        let scraps = vec![both.to_owned(), written.to_owned(), plain.to_owned()];
+        let scraps = vec![
+            both.to_owned(),
+            written.to_owned(),
+            rewritten.to_owned(),
+            plain.to_owned(),
+        ];
         let link_targets = scraps_libs::html::LinkTargets::new(&scraps);
         let backlinks_map = BacklinksMap::new(&scraps);
         let scraps_by_key: HashMap<_, _> = scraps
@@ -477,7 +488,7 @@ mod tests {
             false,
         );
         let scrap_details = ScrapDetails::new(
-            [both, written, plain]
+            [both, written, rewritten, plain]
                 .into_iter()
                 .map(|scrap| ScrapDetail::new(scrap, &None, base_url, &link_targets))
                 .collect(),
@@ -518,6 +529,11 @@ mod tests {
             html.find("<p class=\"verified\"").unwrap()
                 < html.find("<p class=\"resource\"").unwrap()
         );
+
+        assert!(read("rewritten").contains(
+            "<p class=\"verified\">verified by <span class=\"actor\">human:alice</span> \
+             <span class=\"tier\">(before the last change)</span></p>"
+        ));
 
         let written = read("written");
         assert!(written.contains("<p class=\"generated\">"));

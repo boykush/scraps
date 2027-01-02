@@ -39,7 +39,7 @@ impl ScrapsServer {
 #[tool_router]
 impl ScrapsServer {
     #[tool(
-        description = "Use when you know which scrap to read: pass the `key` of a result back (the scrap's path under the wiki root without `.md`, e.g. 'tables/orders'). The older `title` (file stem) with optional `ctx` is still accepted. Optionally restrict to a heading section via 'heading', and project specific fields via 'fields' (allowed: key, title, ctx, body, headings, code_blocks, type, description, generated, verified, sources, resource, status, superseded_by; defaults to ['key', 'title', 'ctx', 'body']) to keep the response small. 'body' is the scrap's content without its YAML frontmatter block. The Open Knowledge Format keys Scraps reads from that block are fields of their own: 'type' and 'description', 'generated' for who wrote the content and when (null when there is none), 'verified' for the trust tier and confirmations, 'sources' for the materials the scrap derives from, 'resource' for the URI of what the scrap is about (null when there is none), 'status' for its lifecycle ('stable' when unset; 'deprecated' means kept for links and history but no longer current), and 'superseded_by' for the scrap that replaces a deprecated one (null otherwise). Line numbers in headings and code_blocks count lines of the source file, frontmatter block included, so they are not offsets into body. Traverse onward with lookup_scrap_links or lookup_scrap_backlinks, or see everything around the scrap in one call with lookup_scrap_neighborhood."
+        description = "Use when you know which scrap to read: pass the `key` of a result back (the scrap's path under the wiki root without `.md`, e.g. 'tables/orders'). The older `title` (file stem) with optional `ctx` is still accepted. Optionally restrict to a heading section via 'heading', and project specific fields via 'fields' (allowed: key, title, ctx, body, headings, code_blocks, type, description, generated, verified, sources, resource, status, superseded_by; defaults to ['key', 'title', 'ctx', 'body']) to keep the response small. 'body' is the scrap's content without its YAML frontmatter block. The Open Knowledge Format keys Scraps reads from that block are fields of their own: 'type' and 'description', 'generated' for who wrote the content and when (null when there is none), 'verified' for the trust tier and confirmations (an entry whose 'current' is false is older than the last change to the content and does not count towards the tier), 'sources' for the materials the scrap derives from, 'resource' for the URI of what the scrap is about (null when there is none), 'status' for its lifecycle ('stable' when unset; 'deprecated' means kept for links and history but no longer current), and 'superseded_by' for the scrap that replaces a deprecated one (null otherwise). Line numbers in headings and code_blocks count lines of the source file, frontmatter block included, so they are not offsets into body. Traverse onward with lookup_scrap_links or lookup_scrap_backlinks, or see everything around the scrap in one call with lookup_scrap_neighborhood."
     )]
     async fn get_scrap(
         &self,
@@ -1441,7 +1441,7 @@ mod tests {
     ) {
         project.add_scrap(
             "orders.md",
-            b"---\nverified:\n  by: human:alice\n  at: 2026-10-17T00:00:00Z\n---\n\n# Orders\n",
+            b"---\ngenerated: { by: agent/1, at: 2026-10-17T00:00:00Z }\nverified:\n  - { by: 'human:alice', at: 2026-10-16T00:00:00Z }\n  - { by: 'process:ci', at: 2026-10-18T00:00:00Z }\n---\n\n# Orders\n",
         );
 
         let verified = call_tool_json(
@@ -1453,8 +1453,11 @@ mod tests {
         assert_eq!(
             verified["verified"],
             serde_json::json!({
-                "tier": "human-reviewed",
-                "entries": [{"by": "human:alice", "at": "2026-10-17T00:00:00Z"}]
+                "tier": "machine-confirmed",
+                "entries": [
+                    {"by": "process:ci", "at": "2026-10-18T00:00:00Z", "current": true},
+                    {"by": "human:alice", "at": "2026-10-16T00:00:00Z", "current": false}
+                ]
             })
         );
 

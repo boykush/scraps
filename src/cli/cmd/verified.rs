@@ -21,6 +21,7 @@ struct VerifiedItemJson {
     by: String,
     at: String,
     age_days: i64,
+    current: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -60,6 +61,7 @@ pub fn run(
                 by: r.by,
                 at: r.at.to_rfc3339_opts(SecondsFormat::Secs, true),
                 age_days: r.age_days,
+                current: r.current,
             })
             .collect();
         let response = VerifiedResponse {
@@ -78,6 +80,7 @@ pub fn run(
             Cell::new("Scrap".bold()),
             Cell::new("Verified by".bold()),
             Cell::new("Days ago".bold()),
+            Cell::new("Current".bold()),
         ]);
 
         for r in &results {
@@ -85,6 +88,7 @@ pub fn run(
                 Cell::new(r.scrap.key.to_string()),
                 Cell::new(&r.by),
                 Cell::new(r.age_days),
+                Cell::new(if r.current { "yes" } else { "no" }),
             ]);
         }
         writeln!(writer, "{table}")?;
@@ -129,6 +133,7 @@ mod tests {
         assert_eq!(item.by, "human:alice");
         assert_eq!(item.at, "2020-01-01T00:00:00Z");
         assert!(item.age_days > 180);
+        assert!(item.current);
     }
 
     #[rstest]

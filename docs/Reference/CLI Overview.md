@@ -79,7 +79,7 @@ Allowed fields are `key`, `title`, `ctx`, `body`, `headings`, `code_blocks`,
 `images`, `type`, `description`, `generated`, `verified`, `sources`, `resource`, `status`, and `superseded_by`. `type` and `description` are the
 scrap's frontmatter type and description, each `null` when it has none. `generated` is who wrote the content and when,
 `{ by, at? }` or `null`. `verified` is the scrap's trust tier and
-confirmations, `{ tier, entries }`, `sources` the materials it
+confirmations, `{ tier, entries }` with each entry `{ by, at, current }`, `sources` the materials it
 derives from, and `resource` what it is about, `null` when it has none. `status` is the scrap's lifecycle,
 `stable` when it has none, and `superseded_by` the replacement of a deprecated scrap, `{ path, key }` or `null`. What `body` leaves out and what the line
 numbers in `headings` and `code_blocks` count is in
@@ -117,7 +117,8 @@ scraps verified --by human --older-than 180 --json
       "scrap": { "key": "LLM/Agent", "title": "Agent", "ctx": "LLM" },
       "by": "human:alice",
       "at": "2026-04-28T00:00:00Z",
-      "age_days": 200
+      "age_days": 200,
+      "current": true
     }
   ],
   "count": 1
@@ -132,5 +133,9 @@ confirmer never confirmed is left out.
 
 `--older-than <days>` keeps only the scraps whose newest such entry is more
 than that many days old. `at` is in UTC and `age_days` counts whole days.
+
+`current` is `false` when the content has changed since that confirmation, as
+the `at` of the scrap's `generated` dates it. It does not change which scraps
+are listed or their order.
 
 For agent integration, see [[How-to/Integrate with AI Assistants]].

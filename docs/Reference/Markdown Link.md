@@ -7,7 +7,7 @@ type: Reference
 A Markdown link whose destination is the path of another scrap's `.md` file
 is a link between scraps, the same as a `[[wiki-link]]`. Files that connect
 documents this way, as the
-[Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md)
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
 does, are read as they are; nothing has to be rewritten into `[[ ]]`.
 
 ```markdown
